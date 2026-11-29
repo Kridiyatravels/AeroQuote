@@ -4,6 +4,19 @@ function formatPrice(amount){
     let rounded= Math.round(Number(amount));
     return rounded.toLocaleString("en-US");
 }
+function formatDate(date){
+    if (!date){
+        return "";
+    }
+    let dateObject= new Date(`${date}T00:00`);
+    let formatted= dateObject.toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+    return formatted.replace(",", "");
+}
 function generateQuote(){
     let tripType= document.querySelector( `input[name="trip-type"]:checked`).value;
     console.log("Trip type:", tripType);
