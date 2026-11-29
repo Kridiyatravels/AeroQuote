@@ -110,6 +110,8 @@ let arrow= tripType==="round-trip" ? "⇄" : "→";
 let quoteTitle= `Flight quote - ${departureCity} ${arrow} ${destinationCity}`;
 if (messageFormat==="whatsapp"){
     quoteTitle= `*${quoteTitle}*`;
+}else{
+    quoteTitle= `Subject: ${quoteTitle}`;
 }
 let quotation= `${quoteTitle}
 Flight: ${airlineName}
