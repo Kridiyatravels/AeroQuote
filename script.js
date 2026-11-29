@@ -101,9 +101,9 @@ let durationMinutes= totalMinutes% 60;
 
 let durationText;
 if (Number.isFinite(durationMilliseconds)&& durationMilliseconds>0){
-durationText= `${durationHours}h ${String(durationMinutes).padStart(2, "0")}m`;
+durationText= `${durationHours} Hrs ${String(durationMinutes).padStart(2, "0")} Mins`;
 }else{
-    durationText= "Unavailable";
+    durationText= "Not available";
 }
 let returnDepartureDateTime= new Date(`${returnDepartureDate}T${returnDepartureTime}`);
 let returnArrivalDateTime= new Date(`${returnArrivalDate}T${returnArrivalTime}`);
@@ -114,72 +114,87 @@ let returnDurationMinutes= returnTotalMinutes% 60;
 
 let returnDurationText;
 if (Number.isFinite(returnDurationMilliseconds)&& returnDurationMilliseconds>0){
-    returnDurationText= `${returnDurationHours}h ${String(returnDurationMinutes).padStart(2, "0")}m`;
+    returnDurationText= `${returnDurationHours} Hrs ${String(returnDurationMinutes).padStart(2, "0")} Mins`;
 } else{
-    returnDurationText= "Unavailable";
+    returnDurationText= "Not available";
 }
 console.log("ReturnDurationText:", returnDurationText);
-let arrow= tripType==="round-trip" ? "⇄" : "→";
-let quoteTitle= `Flight quote – ${departureCity} ${arrow} ${destinationCity}`;
+let quoteTitle= `Flight Quotation: ${departureCity} to ${destinationCity}`;
+if (tripType==="round-trip"){
+    quoteTitle += " (Round Trip)";
+}
 if (messageFormat==="whatsapp"){
     quoteTitle= `*${quoteTitle}*`;
 }else{
     quoteTitle= `Subject: ${quoteTitle}`;
 }
-let outboundHeading= "Outbound";
-let returnHeading= "Return";
+let outboundHeading= "Onward Journey";
+let returnHeading= "Return Journey";
 if (messageFormat==="whatsapp"){
     outboundHeading= `*${outboundHeading}*`;
     returnHeading= `*${returnHeading}*`;
 }
 let quotation= `${quoteTitle}
 
-${outboundHeading} ${formatDate(departureDate)}
-${airlineName}
-${departureCity} ${departureTime} → ${destinationCity} ${arrivalTime} (${durationText})`;
+${outboundHeading}
+Flight: ${airlineName}
+From: ${departureCity} | ${formatDate(departureDate)}, ${departureTime}
+To: ${destinationCity} | ${formatDate(arrivalDate)}, ${arrivalTime}
+Duration: ${durationText}`;
 if (tripType==="round-trip"){
     quotation+=`
 
-${returnHeading} ${formatDate(returnDepartureDate)}
-${returnAirline}
-${returnDepartureCity} ${returnDepartureTime} → ${returnDestinationCity} ${returnArrivalTime} (${returnDurationText})`;
+${returnHeading}
+Flight: ${returnAirline}
+From: ${returnDepartureCity} | ${formatDate(returnDepartureDate)}, ${returnDepartureTime}
+To: ${returnDestinationCity} | ${formatDate(returnArrivalDate)}, ${returnArrivalTime}
+Duration: ${returnDurationText}`;
 }
 quotation +=`
 
-${cabinClass} · ${passengerText}`;
+Cabin: ${cabinClass}
+Passengers: ${passengerText}`;
 if (showBags){
 quotation +=`
-Baggage: ${baggageAllowance} kg checked + ${cabinBaggage} kg cabin`;
+Baggage: ${baggageAllowance} kg check-in, ${cabinBaggage} kg cabin`;
 }
 if (showBreakdown){ 
-if (hideFee && serviceFee % adults !== 0){
+if (totalPassengers === 1){
     quotation +=`
-Adults (${adults}): AED ${formatPrice(displayAdultTotal)}`;
+Fare: AED ${formatPrice(displayAdultTotal)}`;
+} else if (hideFee && serviceFee % adults !== 0){
+    quotation +=`
+Adult Fare (${adults}): AED ${formatPrice(displayAdultTotal)}`;
 } else{
     quotation +=`
-Adults (${adults} x AED ${formatPrice(displayAdultPrice)}): AED ${formatPrice(displayAdultTotal)}`;
+Adult Fare (${adults} x AED ${formatPrice(displayAdultPrice)}): AED ${formatPrice(displayAdultTotal)}`;
 }
 if (children >0){
     quotation +=`
-Children (${children} x AED ${formatPrice(childPriceInput)}): AED ${formatPrice(childTotal)}`;
+Child Fare (${children} x AED ${formatPrice(childPriceInput)}): AED ${formatPrice(childTotal)}`;
 }
 if (infants >0){
+    if (infantTotal === 0){
+        quotation +=`
+Infant Fare (${infants}): Free`;
+    } else{
     quotation +=`
-Infants (${infants} x AED ${formatPrice(infantPriceInput)}): AED ${formatPrice(infantTotal)}`;
+Infant Fare (${infants} x AED ${formatPrice(infantPriceInput)}): AED ${formatPrice(infantTotal)}`;
+    }
 }
 if (!hideFee){
     quotation +=`
-Service fee = ${formatPrice(serviceChargeInput)}`;
+Service Fee: AED ${formatPrice(serviceChargeInput)}`;
 }
 }
-let totalText= `Total: AED ${formatPrice(totalPrice)}`;
+let totalText= `Total Fare: AED ${formatPrice(totalPrice)}`;
 if (messageFormat==="whatsapp"){
     totalText= `*${totalText}*`;
 }
 quotation +=`
 ${totalText}
 
-Valid ${quoteValidity}. Price is not guaranteed until the ticket is issued.`;
+Fare valid for ${quoteValidity} and subject to availability at the time of booking.`;
 
 
 document.getElementById("quote-result").textContent=quotation;
