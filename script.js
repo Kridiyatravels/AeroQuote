@@ -101,7 +101,7 @@ let durationMinutes= totalMinutes% 60;
 
 let durationText;
 if (Number.isFinite(durationMilliseconds)&& durationMilliseconds>0){
-durationText= `${durationHours} Hrs ${durationMinutes} Mins`;
+durationText= `${durationHours}h ${String(durationMinutes).padStart(2, "0")}m`;
 }else{
     durationText= "Unavailable";
 }
@@ -114,7 +114,7 @@ let returnDurationMinutes= returnTotalMinutes% 60;
 
 let returnDurationText;
 if (Number.isFinite(returnDurationMilliseconds)&& returnDurationMilliseconds>0){
-    returnDurationText= `${returnDurationHours} hrs ${returnDurationMinutes} Mins`;
+    returnDurationText= `${returnDurationHours}h ${String(returnDurationMinutes).padStart(2, "0")}m`;
 } else{
     returnDurationText= "Unavailable";
 }
