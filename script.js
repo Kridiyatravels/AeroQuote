@@ -1,4 +1,19 @@
 console.log("AeroQuote is ready!");
+function searchAirports(query){
+    let search = query.trim().toLowerCase();
+
+    if (search === "") {
+        return [];
+    }
+
+    let results = AIRPORTS.filter(function(airport){
+        return airport[0].toLowerCase().includes(search)  ||
+               airport[1].toLowerCase().includes(search)  ||
+               airport[2].toLowerCase().includes(search)  ||
+               airport[3].toLowerCase().includes(search);
+    });
+    return results;
+}
 
 function formatPrice(amount){
     let rounded= Math.round(Number(amount));
