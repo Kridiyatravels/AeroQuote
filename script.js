@@ -138,9 +138,9 @@ ${outboundHeading}
 Flight: ${airlineName}
 From: ${departureCity}
 To: ${destinationCity}
-Departure date: ${departureDate}
+Departure date: ${formatDate(departureDate)}
 Departure time: ${departureTime}
-Arrival date: ${arrivalDate}
+Arrival date: ${formatDate(arrivalDate)}
 Arrival time: ${arrivalTime}
 Duration: ${durationText}`;
 
@@ -151,9 +151,9 @@ ${returnHeading}
 Flight: ${returnAirline}
 From: ${returnDepartureCity}
 To: ${returnDestinationCity}
-Departure date: ${returnDepartureDate}
+Departure date: ${formatDate(returnDepartureDate)}
 Departure time: ${returnDepartureTime}
-Arrival date: ${returnArrivalDate}
+Arrival date: ${formatDate(returnArrivalDate)}
 Arrival time: ${returnArrivalTime}
 Duration: ${returnDurationText}`;
 }
