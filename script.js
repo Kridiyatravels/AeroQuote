@@ -257,7 +257,11 @@ document.getElementById("copy-quotation").addEventListener("click", function(){
         }, 2000);
         }).catch(function(){
             alert("Unable to copy message.");
+        });
     });
-
+document.getElementById("share-whatsapp").addEventListener("click", function(){
+    let message = document.getElementById("quote-result").textContent;
+    let encodedMessage = encodeURIComponent(message);
+    console.log(encodedMessage);
 });
 generateQuote();
