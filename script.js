@@ -106,7 +106,12 @@ if (Number.isFinite(returnDurationMilliseconds)&& returnDurationMilliseconds>0){
     returnDurationText= "Unavailable";
 }
 console.log("ReturnDurationText:", returnDurationText);
-let quotation=`Flight Quotation
+let arrow= tripType==="round-trip" ? "⇄" : "→";
+let quoteTitle= `Flight quote - ${departureCity} ${arrow} ${destinationCity}`;
+if (messageFormat==="whatsapp"){
+    quoteTitle= `*${quoteTitle}*`;
+}
+let quotation= `${quoteTitle}
 Flight: ${airlineName}
 From: ${departureCity}
 To: ${destinationCity}
