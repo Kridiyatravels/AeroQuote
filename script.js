@@ -247,6 +247,17 @@ document.getElementById("passenger-done").addEventListener("click", function(){
 });
 document.getElementById("copy-quotation").addEventListener("click", function(){
     let message = document.getElementById("quote-result").textContent;
-    navigator.clipboard.writeText(message);
+    let copyButton = document.getElementById("copy-quotation");
+
+    navigator.clipboard.writeText(message).then(function(){
+        copyButton.textContent = "Copied!";
+
+        setTimeout(function(){
+            copyButton.textContent ="Copy message";
+        }, 2000);
+        }).catch(function(){
+            alert("Unable to copy message.");
+    });
+
 });
 generateQuote();
