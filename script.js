@@ -262,6 +262,7 @@ document.getElementById("copy-quotation").addEventListener("click", function(){
 document.getElementById("share-whatsapp").addEventListener("click", function(){
     let message = document.getElementById("quote-result").textContent;
     let encodedMessage = encodeURIComponent(message);
-    console.log(encodedMessage);
+    let whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
 generateQuote();
