@@ -39,3 +39,26 @@ button{
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.airport-suggestions {
+    background-color: white;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.airport-suggestions[hidden] {
+    display: none;
+}
+
+.airport-option {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.airport-option:hover {
+    background-color: #ecfdf5;
+}

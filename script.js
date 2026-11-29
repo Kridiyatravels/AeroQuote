@@ -15,6 +15,32 @@ function searchAirports(query){
     return results;
 }
 
+function renderAirportSuggestions(query){
+    let container = document.getElementById("departure-suggestions");
+
+    container.textContent = "";
+
+    if (query.trim() === ""){
+        container.hidden = true;
+        return;
+    }
+
+    let results = searchAirports(query);
+
+    container.hidden = false;
+
+    if (results.length === 0){
+        container.textContent = "No matching airports found";
+        return;
+    }
+
+    results.forEach(function(airport){
+        let option = document.createElement("div");
+        option.className = "airport-option";
+        option.textContent = `${airport[0]} - ${airport[1]} | ${airport[3]} | ${airport[2]}`;
+        container.appendChild(option);
+    });
+}
 function formatPrice(amount){
     let rounded= Math.round(Number(amount));
     return rounded.toLocaleString("en-US");
@@ -279,5 +305,9 @@ document.getElementById("share-whatsapp").addEventListener("click", function(){
     let encodedMessage = encodeURIComponent(message);
     let whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+});
+document.getElementById("departure").addEventListener("input", function(){
+    let query = this.value;
+    renderAirportSuggestions(query);
 });
 generateQuote();
