@@ -134,28 +134,15 @@ if (messageFormat==="whatsapp"){
 }
 let quotation= `${quoteTitle}
 
-${outboundHeading}
-Flight: ${airlineName}
-From: ${departureCity}
-To: ${destinationCity}
-Departure date: ${formatDate(departureDate)}
-Departure time: ${departureTime}
-Arrival date: ${formatDate(arrivalDate)}
-Arrival time: ${arrivalTime}
-Duration: ${durationText}`;
-
+${outboundHeading} ${formatDate(departureDate)}
+${airlineName}
+${departureCity} ${departureTime} → ${destinationCity} ${arrivalTime} (${durationText})`;
 if (tripType==="round-trip"){
     quotation+=`
 
-${returnHeading}
-Flight: ${returnAirline}
-From: ${returnDepartureCity}
-To: ${returnDestinationCity}
-Departure date: ${formatDate(returnDepartureDate)}
-Departure time: ${returnDepartureTime}
-Arrival date: ${formatDate(returnArrivalDate)}
-Arrival time: ${returnArrivalTime}
-Duration: ${returnDurationText}`;
+${returnHeading} ${formatDate(returnDepartureDate)}
+${returnAirline}
+${returnDepartureCity} ${returnDepartureTime} → ${returnDestinationCity} ${returnArrivalTime} (${returnDurationText})`;
 }
 quotation +=`
 
