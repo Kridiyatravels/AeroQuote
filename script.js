@@ -107,7 +107,7 @@ if (Number.isFinite(returnDurationMilliseconds)&& returnDurationMilliseconds>0){
 }
 console.log("ReturnDurationText:", returnDurationText);
 let arrow= tripType==="round-trip" ? "⇄" : "→";
-let quoteTitle= `Flight quote - ${departureCity} ${arrow} ${destinationCity}`;
+let quoteTitle= `Flight quote – ${departureCity} ${arrow} ${destinationCity}`;
 if (messageFormat==="whatsapp"){
     quoteTitle= `*${quoteTitle}*`;
 }else{
@@ -164,8 +164,12 @@ if (!hideFee){
 Service fee = ${formatPrice(serviceChargeInput)}`;
 }
 }
+let totalText= `Total: AED ${formatPrice(totalPrice)}`;
+if (messageFormat==="whatsapp"){
+    totalText= `*${totalText}*`;
+}
 quotation +=`
-Fare: AED ${formatPrice(totalPrice)}
+${totalText}
 
 Valid ${quoteValidity}. Price is not guaranteed until the ticket is issued.`;
 
