@@ -113,7 +113,15 @@ if (messageFormat==="whatsapp"){
 }else{
     quoteTitle= `Subject: ${quoteTitle}`;
 }
+let outboundHeading= "Outbound";
+let returnHeading= "Return";
+if (messageFormat==="whatsapp"){
+    outboundHeading= `*${outboundHeading}*`;
+    returnHeading= `*${returnHeading}*`;
+}
 let quotation= `${quoteTitle}
+
+${outboundHeading}
 Flight: ${airlineName}
 From: ${departureCity}
 To: ${destinationCity}
@@ -125,7 +133,8 @@ Duration: ${durationText}`;
 
 if (tripType==="round-trip"){
     quotation+=`
-RETURN FLIGHT
+
+${returnHeading}
 Flight: ${returnAirline}
 From: ${returnDepartureCity}
 To: ${returnDestinationCity}
