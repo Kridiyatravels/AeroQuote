@@ -245,4 +245,8 @@ document.addEventListener("click", function(event){
 document.getElementById("passenger-done").addEventListener("click", function(){
     document.getElementById("passenger-details").hidden= true;
 });
+document.getElementById("copy-quotation").addEventListener("click", function(){
+    let message = document.getElementById("quote-result").textContent;
+    console.log(message);
+});
 generateQuote();
