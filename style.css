@@ -57,8 +57,13 @@ button{
     border-bottom: 1px solid #e5e7eb;
     font-size: 14px;
     color: #1f2937;
+    cursor: pointer;
 }
 
 .airport-option:hover {
     background-color: #ecfdf5;
+}
+
+.airport-option:active {
+    background-color: #d1fae5;
 }

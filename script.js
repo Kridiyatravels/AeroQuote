@@ -1,4 +1,6 @@
 console.log("AeroQuote is ready!");
+let selectedDepartureAirport = null;
+
 function searchAirports(query){
     let search = query.trim().toLowerCase();
 
@@ -13,6 +15,18 @@ function searchAirports(query){
                airport[3].toLowerCase().includes(search);
     });
     return results;
+}
+function selectDepartureAirport(airport){
+    let departureInput = document.getElementById("departure");
+
+    selectedDepartureAirport = airport;
+
+    departureInput.value = `${airport[1]} (${airport[0]})`;
+
+    let container = document.getElementById("departure-suggestions");
+    container.hidden = true;
+
+    generateQuote();
 }
 
 function renderAirportSuggestions(query){
@@ -38,6 +52,10 @@ function renderAirportSuggestions(query){
         let option = document.createElement("div");
         option.className = "airport-option";
         option.textContent = `${airport[0]} - ${airport[1]} | ${airport[3]} | ${airport[2]}`;
+        
+        option.addEventListener("click", function(){
+            selectDepartureAirport(airport);
+        });
         container.appendChild(option);
     });
 }
@@ -283,6 +301,13 @@ document.addEventListener("click", function(event){
         passengerDetails.hidden= true;
     }
 });
+document.addEventListener("click",function(event){
+    let departureInput = document.getElementById("departure");
+    let departureSuggestions = document.getElementById("departure-suggestions");
+    if (!departureInput.contains(event.target) && !departureSuggestions.contains(event.target)){
+        departureSuggestions.hidden = true;
+    }
+});
 document.getElementById("passenger-done").addEventListener("click", function(){
     document.getElementById("passenger-details").hidden= true;
 });
@@ -307,6 +332,7 @@ document.getElementById("share-whatsapp").addEventListener("click", function(){
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
 document.getElementById("departure").addEventListener("input", function(){
+    selectedDepartureAirport = null;
     let query = this.value;
     renderAirportSuggestions(query);
 });
