@@ -247,6 +247,6 @@ document.getElementById("passenger-done").addEventListener("click", function(){
 });
 document.getElementById("copy-quotation").addEventListener("click", function(){
     let message = document.getElementById("quote-result").textContent;
-    console.log(message);
+    navigator.clipboard.writeText(message);
 });
 generateQuote();
