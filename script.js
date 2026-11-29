@@ -146,8 +146,7 @@ ${returnDepartureCity} ${returnDepartureTime} → ${returnDestinationCity} ${ret
 }
 quotation +=`
 
-Cabin: ${cabinClass}
-Passengers: ${passengerText}`;
+${cabinClass} · ${passengerText}`;
 if (showBags){
 quotation +=`
 Baggage: ${baggageAllowance} kg checked + ${cabinBaggage} kg cabin`;
