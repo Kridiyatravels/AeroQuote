@@ -59,7 +59,8 @@
         <input type="text" id="departure" name="departure" autocomplete="off">
         <div id="departure-suggestions" class="airport-suggestions" hidden></div>
         <label for="destination">To:</label>
-        <input type="text" id="destination" name="destination">
+        <input type="text" id="destination" name="destination" autocomplete="off">
+        <div id="destination-suggestions" class="airport-suggestions" hidden></div>
         <label for="departure-date">Departure Date:</label>
         <input type="date" id="departure-date" name="departure-date">
        <label for="ticket-price">Price per adult (AED):</label>
@@ -109,9 +110,11 @@
             <label for="return-airline">Airline:</label>
             <input type="text" id="return-airline" name="return-airline">
             <label for="return-departure">From:</label>
-            <input type="text" id="return-departure" name="return-departure">
+            <input type="text" id="return-departure" name="return-departure" autocomplete="off">
+            <div id="return-departure-suggestions" class="airport-suggestions" hidden></div>
             <label for="return-destination">To:</label>
-            <input type="text" id="return-destination" name="return-destination">
+            <input type="text" id="return-destination" name="return-destination" autocomplete="off">
+            <div id="return-destination-suggestions" class="airport-suggestions" hidden></div>
             <label for="return-departure-date">Departure Date:</label>
             <input type="date" id="return-departure-date" name="return-departure-date">
             <label for="return-departure-time">Departure Time:</label>

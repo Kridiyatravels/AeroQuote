@@ -1,5 +1,10 @@
 console.log("AeroQuote is ready!");
-let selectedDepartureAirport = null;
+let selectedAirports = {
+    "departure": null,
+    "destination": null,
+    "return-departure": null,
+    "return-destination": null
+};
 
 function searchAirports(query){
     let search = query.trim().toLowerCase();
@@ -16,21 +21,21 @@ function searchAirports(query){
     });
     return results;
 }
-function selectDepartureAirport(airport){
-    let departureInput = document.getElementById("departure");
+function selectAirport(inputId,airport){
+    let input = document.getElementById(inputId);
 
-    selectedDepartureAirport = airport;
+    selectedAirports[inputId] = airport;
 
-    departureInput.value = `${airport[1]} (${airport[0]})`;
+    input.value = `${airport[1]} (${airport[0]})`;
 
-    let container = document.getElementById("departure-suggestions");
+    let container = document.getElementById(`${inputId}-suggestions`);
     container.hidden = true;
 
     generateQuote();
 }
 
-function renderAirportSuggestions(query){
-    let container = document.getElementById("departure-suggestions");
+function renderAirportSuggestions(inputId, query){
+    let container = document.getElementById(`${inputId}-suggestions`);
 
     container.textContent = "";
 
@@ -54,9 +59,24 @@ function renderAirportSuggestions(query){
         option.textContent = `${airport[0]} - ${airport[1]} | ${airport[3]} | ${airport[2]}`;
         
         option.addEventListener("click", function(){
-            selectDepartureAirport(airport);
+            selectAirport(inputId, airport);
         });
         container.appendChild(option);
+    });
+}
+function setupAirportAutocomplete(inputId){
+    let input = document.getElementById(inputId);
+    let container = document.getElementById(`${inputId}-suggestions`);
+
+    input.addEventListener("input", function(){
+        selectedAirports[inputId] = null;
+        renderAirportSuggestions(inputId, this.value);
+    });
+
+    document.addEventListener("click", function(event){
+        if (!input.contains(event.target) && !container.contains(event.target)){
+            container.hidden = true;
+        }
     });
 }
 function formatPrice(amount){
@@ -301,13 +321,6 @@ document.addEventListener("click", function(event){
         passengerDetails.hidden= true;
     }
 });
-document.addEventListener("click",function(event){
-    let departureInput = document.getElementById("departure");
-    let departureSuggestions = document.getElementById("departure-suggestions");
-    if (!departureInput.contains(event.target) && !departureSuggestions.contains(event.target)){
-        departureSuggestions.hidden = true;
-    }
-});
 document.getElementById("passenger-done").addEventListener("click", function(){
     document.getElementById("passenger-details").hidden= true;
 });
@@ -331,9 +344,8 @@ document.getElementById("share-whatsapp").addEventListener("click", function(){
     let whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 });
-document.getElementById("departure").addEventListener("input", function(){
-    selectedDepartureAirport = null;
-    let query = this.value;
-    renderAirportSuggestions(query);
-});
+setupAirportAutocomplete("departure");
+setupAirportAutocomplete("destination");
+setupAirportAutocomplete("return-departure");
+setupAirportAutocomplete("return-destination");
 generateQuote();
