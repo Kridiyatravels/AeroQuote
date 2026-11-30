@@ -8,7 +8,7 @@ source = project / "data" / "airports.dat"
 output = project / "airports.js"
 
 airports = []
-
+airport_timezones = {}
 with source.open("r", encoding="utf-8", newline="") as file:
     reader = csv.reader(file)
 
@@ -38,6 +38,10 @@ with source.open("r", encoding="utf-8", newline="") as file:
         airport = [iata, city, country, airport_name, utc_offset]
         airports.append(airport)
 
+        timezone = row[11].strip()
+        if timezone !="" and timezone != r"\N":
+            airport_timezones[iata] = timezone
+
 airports.sort(key=lambda airport: airport[0])
 
 credit = (
@@ -56,8 +60,12 @@ for airport in airports:
 content = credit + "const AIRPORTS = [\n" 
 content += ",\n".join(lines)
 content += "\n];\n"
+content += "\nconst AIRPORT_TIMEZONES = "
+content += json.dumps(airport_timezones, indent=4, sort_keys=True)
+content += ";\n"
 
 output.write_text(content, encoding="utf-8")
 
 print("Airport records imported:", len(airports))
 print("Generated file:", output)
+print("Airport time zones imported:", len(airport_timezones))

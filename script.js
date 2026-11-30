@@ -96,6 +96,65 @@ function formatDate(date){
     });
     return formatted.replace(",", "");
 }
+
+function airportTimeToUTC(date, time, airport){
+
+    if (!date || !time || !airport){
+        return null;
+    }
+
+    if (typeof Temporal === "undefined"){
+        return null;
+    }
+
+    let iata = airport[0];
+    let timezone = AIRPORT_TIMEZONES[iata];
+
+    if (!timezone){
+        return null;
+    }
+
+    try {
+        let zonedTime = Temporal.ZonedDateTime.from(
+            `${date}T${time}[${timezone}]`,
+            { disambiguation: "reject" } 
+        );
+        return zonedTime.epochMilliseconds;
+
+    }catch (error){
+        return null;
+    }
+}
+
+function calculateDurationMinutes(departureDate, departureTime, departureAirport, arrivalDate, arrivalTime, arrivalAirport){
+    let departureUTC = airportTimeToUTC(departureDate, departureTime, departureAirport);
+    let arrivalUTC = airportTimeToUTC(arrivalDate, arrivalTime, arrivalAirport);
+
+    if (departureUTC === null || arrivalUTC === null){
+        return null;
+    }
+
+    let minutes = (arrivalUTC - departureUTC) / 60000;
+
+    if (minutes <=0){
+        return null;
+    }
+
+    return minutes;
+
+}
+
+function formatDuration(totalMinutes){
+
+    if (totalMinutes === null || !Number.isFinite(totalMinutes) || totalMinutes <=0){
+        return "Not available";
+    }
+
+    let hours = Math.floor(totalMinutes / 60);
+    let minutes = totalMinutes % 60;
+
+    return `${hours} Hrs ${String(minutes).padStart(2, "0")} Mins`;
+}
 function generateQuote(){
     let tripType= document.querySelector( `input[name="trip-type"]:checked`).value;
     console.log("Trip type:", tripType);
@@ -170,34 +229,27 @@ if (hideFee){
         displayAdultPrice += serviceFee / adults;
     }
 }
-let departureDateTime= new Date(`${departureDate}T${departureTime}`);
-let arrivalDateTime= new Date(`${arrivalDate}T${arrivalTime}`);
-let durationMilliseconds= arrivalDateTime-departureDateTime;
-console.log(durationMilliseconds);
-let totalMinutes= durationMilliseconds/ 60000;
-let durationHours= Math.floor(totalMinutes/ 60);
-let durationMinutes= totalMinutes% 60;
+let durationMinutes = calculateDurationMinutes(
+    departureDate,
+    departureTime,
+    selectedAirports["departure"],
+    arrivalDate,
+    arrivalTime,
+    selectedAirports["destination"]
+);
 
-let durationText;
-if (Number.isFinite(durationMilliseconds)&& durationMilliseconds>0){
-durationText= `${durationHours} Hrs ${String(durationMinutes).padStart(2, "0")} Mins`;
-}else{
-    durationText= "Not available";
-}
-let returnDepartureDateTime= new Date(`${returnDepartureDate}T${returnDepartureTime}`);
-let returnArrivalDateTime= new Date(`${returnArrivalDate}T${returnArrivalTime}`);
-let returnDurationMilliseconds= returnArrivalDateTime-returnDepartureDateTime;
-let returnTotalMinutes= returnDurationMilliseconds/ 60000;
-let returnDurationHours= Math.floor(returnTotalMinutes/ 60);
-let returnDurationMinutes= returnTotalMinutes% 60;
+let durationText= formatDuration(durationMinutes);
 
-let returnDurationText;
-if (Number.isFinite(returnDurationMilliseconds)&& returnDurationMilliseconds>0){
-    returnDurationText= `${returnDurationHours} Hrs ${String(returnDurationMinutes).padStart(2, "0")} Mins`;
-} else{
-    returnDurationText= "Not available";
-}
-console.log("ReturnDurationText:", returnDurationText);
+let returnDurationMinutes = calculateDurationMinutes(
+    returnDepartureDate,
+    returnDepartureTime,
+    selectedAirports["return-departure"],
+    returnArrivalDate,
+    returnArrivalTime,
+    selectedAirports["return-destination"]
+);
+
+let returnDurationText= formatDuration(returnDurationMinutes);
 let quoteTitle= `Flight Quotation: ${departureCity} to ${destinationCity}`;
 if (tripType==="round-trip"){
     quoteTitle += " (Round Trip)";
