@@ -6,6 +6,30 @@ let selectedAirports = {
     "return-destination": null
 };
 
+function getAirportScore(airport, search){
+    let code = airport[0].toLowerCase();
+    let city = airport[1].toLowerCase();
+    let country = airport[2].toLowerCase();
+    let name = airport[3].toLowerCase();
+
+    if (code === search){
+        return 0;
+    }
+
+    if (code.startsWith(search)){
+        return 1;
+    }
+
+    if (city.startsWith(search)){
+        return 2;
+    }
+
+    if (city.includes(search) || name.includes(search) || country.startsWith(search)){
+        return 3;
+    }
+
+    return 4;
+}
 function searchAirports(query){
     let search = query.trim().toLowerCase();
 
@@ -18,6 +42,17 @@ function searchAirports(query){
                airport[1].toLowerCase().includes(search)  ||
                airport[2].toLowerCase().includes(search)  ||
                airport[3].toLowerCase().includes(search);
+    });
+
+    results.sort(function(a, b){
+        let scoreA = getAirportScore(a, search);
+        let scoreB = getAirportScore(b, search);
+
+        if (scoreA === scoreB){
+            return a[0].localeCompare(b[0]);
+        }
+
+        return scoreA - scoreB;
     });
     return results;
 }
@@ -44,7 +79,7 @@ function renderAirportSuggestions(inputId, query){
         return;
     }
 
-    let results = searchAirports(query);
+    let results = searchAirports(query).slice(0, 8);
 
     container.hidden = false;
 

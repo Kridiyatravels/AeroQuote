@@ -34,6 +34,11 @@
     test("Search with spaces", hasCode(searchAirports("  DXB  "), "DXB"));
     test("Country search", searchAirports("India").length > 1);
     test("Nepal airports search", hasCode(searchAirports("Nepal"),  "KTM"));
+    test("Exact MAA ranking", searchAirports("MAA")[0][0] === "MAA");
+    test("Exact DXB ranking", searchAirports("DXB")[0][0] === "DXB");
+    test("Lowercase ranking", searchAirports("maa")[0][0] === "MAA");
+    test("Whitespace ranking", searchAirports(" MAA ")[0][0] === "MAA");
+    test("City prefix ranking", searchAirports("Chennai")[0][0] === "MAA");
 
     console.log("Total tests:", passed + failed);
     console.log("Passed:", passed);
