@@ -155,6 +155,39 @@ function formatDuration(totalMinutes){
 
     return `${hours} Hrs ${String(minutes).padStart(2, "0")} Mins`;
 }
+
+function resolveDuration(automaticMinutes, hoursId, minutesId){
+
+    let hoursInput = document.getElementById(hoursId);
+    let minutesInput = document.getElementById(minutesId);
+
+    if (hoursInput.validity.badInput || minutesInput.validity.badInput){
+        return null;
+    }
+
+    let hoursValue = hoursInput.value;
+    let minutesValue = minutesInput.value;
+    
+    if (hoursValue === "" && minutesValue === ""){
+        return automaticMinutes;
+    }
+    let hours = Number(hoursValue);
+    let minutes = Number(minutesValue);
+
+    if (!Number.isInteger(hours) || !Number.isInteger(minutes) ||
+        hours < 0 || minutes < 0 || minutes > 59){
+        return null;
+        }
+
+        let totalMinutes = hours * 60 + minutes;
+
+        if (totalMinutes <= 0 || !Number.isSafeInteger(totalMinutes)){
+            return null;
+        }
+
+        return totalMinutes;
+}
+
 function generateQuote(){
     let tripType= document.querySelector( `input[name="trip-type"]:checked`).value;
     console.log("Trip type:", tripType);
@@ -238,7 +271,13 @@ let durationMinutes = calculateDurationMinutes(
     selectedAirports["destination"]
 );
 
-let durationText= formatDuration(durationMinutes);
+let finalDurationMinutes = resolveDuration(
+    durationMinutes,
+    "duration-hours",
+    "duration-minutes"
+);
+
+let durationText= formatDuration(finalDurationMinutes);
 
 let returnDurationMinutes = calculateDurationMinutes(
     returnDepartureDate,
@@ -249,7 +288,15 @@ let returnDurationMinutes = calculateDurationMinutes(
     selectedAirports["return-destination"]
 );
 
-let returnDurationText= formatDuration(returnDurationMinutes);
+let finalReturnDurationMinutes = resolveDuration(
+    returnDurationMinutes,
+    "return-duration-hours",
+    "return-duration-minutes"
+
+);
+
+let returnDurationText= formatDuration(finalReturnDurationMinutes);
+
 let quoteTitle= `Flight Quotation: ${departureCity} to ${destinationCity}`;
 if (tripType==="round-trip"){
     quoteTitle += " (Round Trip)";

@@ -67,3 +67,18 @@ button{
 .airport-option:active {
     background-color: #d1fae5;
 }
+.duration-override {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    background-color: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.duration-override small {
+    font-size: 12px;
+    color: #64748b;
+}

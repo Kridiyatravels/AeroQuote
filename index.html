@@ -104,6 +104,14 @@
         <label for="arrival-time">Arrival Time:</label>
         <input type="time" id="arrival-time" name="arrival-time">
 
+        <div class="duration-override">
+            <h4>Duration Override (Optional)</h4>
+            <label for="duration-hours">Hours</label>
+            <input type="number" id="duration-hours" min="0" step="1" placeholder="Auto">
+            <label for="duration-minutes">Minutes</label>
+            <input type="number" id="duration-minutes" min="0" max="59" step="1" placeholder="Auto">
+            <small>Leave both fields empty for automatic calculation.</small>
+        </div>
 
         <div id="return-flight" hidden>
             <h3>Return Flight</h3>
@@ -123,6 +131,15 @@
             <input type="date" id="return-arrival-date" name="return-arrival-date">
             <label for="return-arrival-time">Arrival Time:</label>
             <input type="time" id="return-arrival-time" name="return-arrival-time">
+        
+            <div class="duration-override">
+            <h4>Duration Override (Optional)</h4>
+            <label for="return-duration-hours">Hours</label>
+            <input type="number" id="return-duration-hours" min="0" step="1" placeholder="Auto">
+            <label for="return-duration-minutes">Minutes</label>
+            <input type="number" id="return-duration-minutes" min="0" max="59" step="1" placeholder="Auto">
+            <small>Leave both fields empty for automatic calculation.</small>
+            </div>
         </div>
         <button type="button" id="generate-quotation">Generate Quotation</button>
     </form>
