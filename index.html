@@ -25,12 +25,16 @@
                 <input type="radio" name="trip-type" value="round-trip">
                 Round Trip
             </label>
+            <label>
+                <input type="radio" name="trip-type" value="multi-city">
+                Multi-City
+            </label>
         </section>
 
         <section class="form-section">
             <h2>Flights</h2>
             <div class="flight-card">
-                <h3>Onward Flight</h3>
+                <h3 id="onward-heading">Onward Flight</h3>
                 <div class="field-row">
                     <div class="form-field">
                         <label for="departure">From:</label>
@@ -85,7 +89,7 @@
                 </div>
             </div>
             <div id="return-flight" class="flight-card" hidden>
-                <h3>Return Flight</h3>
+                <h3 id="return-heading">Return Flight</h3>
 
                 <div class="field-row">
                     <div class="form-field">

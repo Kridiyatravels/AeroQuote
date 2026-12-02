@@ -276,11 +276,90 @@ function formatFlightName(segment) {
     let airline = segment.airline.trim();
     let flightNumber = segment.flightNumber.trim();
 
-    let parts = [airline, flightNumber].filter(function(part) {
+    let parts = [airline, flightNumber].filter(function (part) {
         return part !== "";
     });
 
     return parts.join(" ");
+}
+
+function updateTripVisibility(tripType) {
+    let returnFlight = document.getElementById("return-flight");
+    let onwardHeading = document.getElementById("onward-heading");
+    let returnHeading = document.getElementById("return-heading");
+
+    if (tripType === "one-way") {
+        returnFlight.hidden = true;
+        onwardHeading.textContent = "Onward Flight";
+        returnHeading.textContent = "Return Flight";
+    } else if (tripType === "round-trip") {
+        returnFlight.hidden = false;
+        onwardHeading.textContent = "Onward Flight";
+        returnHeading.textContent = "Return Flight";
+    } else if (tripType === "multi-city") {
+        returnFlight.hidden = false;
+        onwardHeading.textContent = "Flight 1";
+        returnHeading.textContent = "Flight 2";
+    }
+}
+
+function getActiveFlightSegments(tripType) {
+    let segments = [];
+
+    segments.push(readFlightSegment(""));
+
+    if (tripType === "round-trip" || tripType === "multi-city") {
+        segments.push(readFlightSegment("return-"));
+    }
+    return segments;
+}
+
+function getFlightCity(airport, inputText) {
+    if (airport) {
+        return airport[1];
+    }
+
+    return inputText.trim();
+}
+
+function buildQuoteTitle(tripType, segments) {
+    let first = segments[0];
+
+    if (tripType === "multi-city") {
+        let firstCity = getFlightCity(first.fromAirport, first.from);
+        let stops = [firstCity === "" ? "From" : firstCity];
+
+        segments.forEach(function (segment) {
+            let city = getFlightCity(segment.toAirport, segment.to);
+            let lastStop = stops[stops.length - 1];
+
+            if (city !== "" && city !== lastStop) {
+                stops.push(city);
+            }
+        });
+
+        return `Flight Quotation: ${stops.join(" to ")} (Multi-City)`;
+    }
+
+    let title = `Flight Quotation: ${first.from} to ${first.to}`;
+
+    if (tripType === "round-trip") {
+        title += " (Round Trip)";
+    }
+
+    return title;
+}
+
+function getJourneyHeading(tripType, index) {
+    if (tripType === "multi-city") {
+        return `Flight ${index + 1}`;
+    }
+
+    if (index === 0) {
+        return "Onward Journey";
+    }
+
+    return "Return Journey";
 }
 
 function generateQuote() {
@@ -288,14 +367,9 @@ function generateQuote() {
     console.log("Trip type:", tripType);
     let messageFormat = document.querySelector(`input[name="fmt"]:checked`).value;
     console.log("message format:", messageFormat);
-    if (tripType === "one-way") {
-        document.getElementById("return-flight").hidden = true;
-    } else {
-        document.getElementById("return-flight").hidden = false;
-    }
+    updateTripVisibility(tripType);
     let cabinClass = document.getElementById("cabin").value;
-    let onward = readFlightSegment("");
-    let returning = readFlightSegment("return-");
+    let segments = getActiveFlightSegments(tripType);
     let ticketPriceInput = document.getElementById("ticket-price").value;
     let childPriceInput = document.getElementById("child-price").value;
     let infantPriceInput = document.getElementById("infant-price").value;
@@ -346,40 +420,33 @@ function generateQuote() {
         }
     }
 
-    let quoteTitle = `Flight Quotation: ${onward.from} to ${onward.to}`;
-    if (tripType === "round-trip") {
-        quoteTitle += " (Round Trip)";
-    }
+    let quoteTitle = buildQuoteTitle(tripType, segments);
     if (messageFormat === "whatsapp") {
         quoteTitle = `*${quoteTitle}*`;
     } else {
         quoteTitle = `Subject: ${quoteTitle}`;
     }
-    let outboundHeading = "Onward Journey";
-    let returnHeading = "Return Journey";
-    if (messageFormat === "whatsapp") {
-        outboundHeading = `*${outboundHeading}*`;
-        returnHeading = `*${returnHeading}*`;
-    }
-    let onwardFlightName = formatFlightName(onward);
-    let onwardFlightLine = onwardFlightName === "" ? "" : `Flight: ${onwardFlightName}\n`;
 
-    let quotation = `${quoteTitle}
+    let quotation = `${quoteTitle}`;
 
-${outboundHeading}
-${onwardFlightLine}From: ${onward.from} | ${formatDate(onward.departureDate)}, ${onward.departureTime}
-To: ${onward.to} | ${formatDate(onward.arrivalDate)}, ${onward.arrivalTime}
-Duration: ${onward.durationText}`;
-    if (tripType === "round-trip") {
-        let returnFlightName = formatFlightName(returning);
-        let returnFlightLine = returnFlightName === "" ? "" : `Flight: ${returnFlightName}\n`;
+    segments.forEach(function (segment, index) {
+        let heading = getJourneyHeading(tripType, index);
+
+        if (messageFormat === "whatsapp") {
+            heading = `*${heading}*`;
+        }
+
+        let flightName = formatFlightName(segment);
+        let flightLine = flightName === "" ? "" : `Flight: ${flightName}\n`;
+
         quotation += `
 
-${returnHeading}
-${returnFlightLine}From: ${returning.from} | ${formatDate(returning.departureDate)}, ${returning.departureTime}
-To: ${returning.to} | ${formatDate(returning.arrivalDate)}, ${returning.arrivalTime}
-Duration: ${returning.durationText}`;
-    }
+${heading}
+${flightLine}From: ${segment.from} | ${formatDate(segment.departureDate)}, ${segment.departureTime}
+To: ${segment.to} | ${formatDate(segment.arrivalDate)}, ${segment.arrivalTime}
+Duration: ${segment.durationText}`;
+    });
+
     quotation += `
 
 Cabin: ${cabinClass}

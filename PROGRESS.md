@@ -14,3 +14,11 @@
 - made formatFlightName with filter and join so empty parts are skipped
 - Flight line is hidden in the quote when airline and number are both empty
 - tested, everything still works and all 16 airport tests pass
+
+## Lesson 15.3 - Multi-city trips
+
+- Added a Multi-city option next to One-way and Round-trip
+- The quote now loops through each flight instead of having separate onward and return blocks
+- Round-trip quotes show Onward Journey and Return Journey, and multicity quotes show Flight 1 and Flight 2
+- Cabin, passengers and the total fare only show once at the bottom
+- Fixed extra spaces at the start of quote lines
