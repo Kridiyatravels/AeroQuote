@@ -31,8 +31,6 @@
             <h2>Flights</h2>
             <div class="flight-card">
                 <h3>Onward Flight</h3>
-                <label for="airline">Airline:</label>
-                <input type="text" id="airline" name="airline">
                 <div class="field-row">
                     <div class="form-field">
                         <label for="departure">From:</label>
@@ -45,11 +43,21 @@
                         <div id="destination-suggestions" class="airport-suggestions" hidden></div>
                     </div>
                 </div>
-                <div class="field-row">
+                <div class="field-row three-columns">
                     <div class="form-field">
-                        <label for="departure-date">Departure date:</label>
+                        <label for="airline">Airline:</label>
+                        <input type="text" id="airline" name="airline">
+                    </div>
+                    <div class="form-field">
+                        <label for="flight-number">Flight Number:</label>
+                        <input type="text" id="flight-number" name="flight-number" placeholder="Optional">
+                    </div>
+                    <div class="form-field">
+                        <label for="departure-date">Departure Date:</label>
                         <input type="date" id="departure-date" name="departure-date">
                     </div>
+                </div>
+                <div class="field-row">
                     <div class="form-field">
                         <label for="departure-time">Departure Time:</label>
                         <input type="time" id="departure-time" name="departure-time">
@@ -78,8 +86,7 @@
             </div>
             <div id="return-flight" class="flight-card" hidden>
                 <h3>Return Flight</h3>
-                <label for="return-airline">Airline:</label>
-                <input type="text" id="return-airline" name="return-airline">
+
                 <div class="field-row">
                     <div class="form-field">
                         <label for="return-departure">From:</label>
@@ -92,16 +99,27 @@
                         <div id="return-destination-suggestions" class="airport-suggestions" hidden></div>
                     </div>
                 </div>
-                <div class="field-row">
+                <div class="field-row three-columns">
+                    <div class="form-field">
+                        <label for="return-airline">Airline:</label>
+                        <input type="text" id="return-airline" name="return-airline">
+                    </div>
+                    <div class="form-field">
+                        <label for="return-flight-number">Flight Number:</label>
+                        <input type="text" id="return-flight-number" name="return-flight-number" placeholder="Optional">
+                    </div>
                     <div class="form-field">
                         <label for="return-departure-date">Departure Date:</label>
                         <input type="date" id="return-departure-date" name="return-departure-date">
                     </div>
+                </div>
+                <div class="field-row">
                     <div class="form-field">
                         <label for="return-departure-time">Departure Time:</label>
                         <input type="time" id="return-departure-time" name="return-departure-time">
                     </div>
                 </div>
+
                 <div class="field-row">
                     <div class="form-field">
                         <label for="return-arrival-date">Arrival Date:</label>
