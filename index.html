@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AeroQuote</title>
     <link rel="stylesheet" href="style.css">
     <script src="airports.js" defer></script>
@@ -14,134 +15,203 @@
     <h2>Flight Quotation Generator</h2>
     <p>create flight quotes easily</p>
     <form id="quote-form">
-        <label>
-            <input type="radio" name="trip-type" value="one-way" checked>
-            One Way
-        </label>
-        <label>
-            <input type="radio" name="trip-type" value="round-trip">
-            Round Trip
-        </label>
-        <label for="cabin">Cabin</label>
-        <select id="cabin" name="cabin">
-            <option>Economy</option>
-            <option>Premium Economy</option>
-            <option>Business</option>
-            <option>First</option>
-        </select>
-        <button type="button" id="passenger-toggle">1 Adult</button>
-                <div id="passenger-details" hidden>
-<h3>Passengers</h3>
-<label for="adults">Adults (12+years)</label>
-<div class="counter">
-    <button type="button" id="adults-minus">-</button>
-    <input type="number" id="adults" min="1" max="9" value="1" step="1" readonly>
-    <button type="button" id="adults-plus">+</button>
-    </div>
-    <label for="children">Children (2-11 years)</label>
-    <div class="counter">
-        <button type="button" id="children-minus">-</button>
-        <input type="number" id="children" min="0" max="8" value="0" step="1" readonly>
-        <button type="button" id="children-plus">+</button>
-    </div>
-     <label for="infants">Infants (under 2 years)</label>
-    <div class="counter">
-        <button type="button" id="infants-minus">-</button>
-        <input type="number" id="infants" min="0" max="9" value="0" step="1" readonly>
-        <button type="button" id="infants-plus">+</button>
-    </div>
-    <button type="button" id="passenger-done">Done</button>
-    </div>
-    <h3>Onward Flight</h3>
-        <label for="airline">Airline:</label>
-        <input type="text" id="airline" name="airline">
-        <label for="departure">From:</label>
-        <input type="text" id="departure" name="departure" autocomplete="off">
-        <div id="departure-suggestions" class="airport-suggestions" hidden></div>
-        <label for="destination">To:</label>
-        <input type="text" id="destination" name="destination" autocomplete="off">
-        <div id="destination-suggestions" class="airport-suggestions" hidden></div>
-        <label for="departure-date">Departure Date:</label>
-        <input type="date" id="departure-date" name="departure-date">
-       <label for="ticket-price">Price per adult (AED):</label>
-       <input type="number" id="ticket-price" name="ticket-price" min="0" step="1">
-       <div id="child-price-group" hidden>
-       <label for="child-price">Price per child (AED):</label>
-       <input type="number" id="child-price" name="child-price" min="0" step="1">
-    </div>
-    <div id="infant-price-group" hidden>
-       <label for="infant-price">Price per infant (AED):</label>
-       <input type="number" id="infant-price" name="infant-price" min="0" step="1" value="0">
-</div>
-        <label for="service-charge">Service fee (AED):</label>
-        <input type="number" id="service-charge" name="service-charge" min="0" step="1" value="60">
-        <label for="validity">Quote valid for</label>
-        <select id="validity" name="validity">
-            <option>24 hours</option>
-            <option selected>48 hours</option>
-            <option>72 hours</option>
-        </select>
-        <label>
-            <input type="checkbox" id="show-bags" checked>
-            Show baggage in message
+        <section class="form-section">
+            <h2>Trip</h2>
+            <label>
+                <input type="radio" name="trip-type" value="one-way" checked>
+                One Way
             </label>
-        <label>
-            <input type="checkbox" id="show-breakdown" checked>
-            Include price breakdown
-        </label>
-        <label>
-            <input type="checkbox" id="hide-fee">
-            Hide service fee (show in total)
-        </label>
-        <label for="baggage">Check-in Baggage (kg):</label>
-        <input type="number" id="baggage" name="baggage" min="0" max="99" value="30">
-        <label for="cabin-baggage">Cabin Baggage (kg):</label>
-        <input type="number" id="cabin-baggage" name="cabin-baggage" min="0" max="99" value="7">
-        <label for="departure-time">Departure Time:</label>
-        <input type="time" id="departure-time" name="departure-time">
-        <label for="arrival-date">Arrival Date:</label>
-        <input type="date" id="arrival-date" name="arrival-date">
-        <label for="arrival-time">Arrival Time:</label>
-        <input type="time" id="arrival-time" name="arrival-time">
+            <label>
+                <input type="radio" name="trip-type" value="round-trip">
+                Round Trip
+            </label>
+        </section>
 
-        <div class="duration-override">
-            <h4>Duration Override (Optional)</h4>
-            <label for="duration-hours">Hours</label>
-            <input type="number" id="duration-hours" min="0" step="1" placeholder="Auto">
-            <label for="duration-minutes">Minutes</label>
-            <input type="number" id="duration-minutes" min="0" max="59" step="1" placeholder="Auto">
-            <small>Leave both fields empty for automatic calculation.</small>
-        </div>
+        <section class="form-section">
+            <h2>Flights</h2>
+            <div class="flight-card">
+                <h3>Onward Flight</h3>
+                <label for="airline">Airline:</label>
+                <input type="text" id="airline" name="airline">
+                <div class="field-row">
+                    <div class="form-field">
+                        <label for="departure">From:</label>
+                        <input type="text" id="departure" name="departure" autocomplete="off">
+                        <div id="departure-suggestions" class="airport-suggestions" hidden></div>
+                    </div>
+                    <div class="form-field">
+                        <label for="destination">To:</label>
+                        <input type="text" id="destination" name="destination" autocomplete="off">
+                        <div id="destination-suggestions" class="airport-suggestions" hidden></div>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="form-field">
+                        <label for="departure-date">Departure date:</label>
+                        <input type="date" id="departure-date" name="departure-date">
+                    </div>
+                    <div class="form-field">
+                        <label for="departure-time">Departure Time:</label>
+                        <input type="time" id="departure-time" name="departure-time">
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="form-field">
+                        <label for="arrival-date">Arrival Date:</label>
+                        <input type="date" id="arrival-date" name="arrival-date">
+                    </div>
+                    <div class="form-field">
+                        <label for="arrival-time">Arrival Time:</label>
+                        <input type="time" id="arrival-time" name="arrival-time">
+                    </div>
+                </div>
 
-        <div id="return-flight" hidden>
-            <h3>Return Flight</h3>
-            <label for="return-airline">Airline:</label>
-            <input type="text" id="return-airline" name="return-airline">
-            <label for="return-departure">From:</label>
-            <input type="text" id="return-departure" name="return-departure" autocomplete="off">
-            <div id="return-departure-suggestions" class="airport-suggestions" hidden></div>
-            <label for="return-destination">To:</label>
-            <input type="text" id="return-destination" name="return-destination" autocomplete="off">
-            <div id="return-destination-suggestions" class="airport-suggestions" hidden></div>
-            <label for="return-departure-date">Departure Date:</label>
-            <input type="date" id="return-departure-date" name="return-departure-date">
-            <label for="return-departure-time">Departure Time:</label>
-            <input type="time" id="return-departure-time" name="return-departure-time">
-            <label for="return-arrival-date">Arrival Date:</label>
-            <input type="date" id="return-arrival-date" name="return-arrival-date">
-            <label for="return-arrival-time">Arrival Time:</label>
-            <input type="time" id="return-arrival-time" name="return-arrival-time">
-        
-            <div class="duration-override">
-            <h4>Duration Override (Optional)</h4>
-            <label for="return-duration-hours">Hours</label>
-            <input type="number" id="return-duration-hours" min="0" step="1" placeholder="Auto">
-            <label for="return-duration-minutes">Minutes</label>
-            <input type="number" id="return-duration-minutes" min="0" max="59" step="1" placeholder="Auto">
-            <small>Leave both fields empty for automatic calculation.</small>
+
+                <div class="duration-override">
+                    <h4>Duration Override (Optional)</h4>
+                    <label for="duration-hours">Hours</label>
+                    <input type="number" id="duration-hours" min="0" step="1" placeholder="Auto">
+                    <label for="duration-minutes">Minutes</label>
+                    <input type="number" id="duration-minutes" min="0" max="59" step="1" placeholder="Auto">
+                    <small>Leave both fields empty for automatic calculation.</small>
+                </div>
             </div>
-        </div>
-        <button type="button" id="generate-quotation">Generate Quotation</button>
+            <div id="return-flight" class="flight-card" hidden>
+                <h3>Return Flight</h3>
+                <label for="return-airline">Airline:</label>
+                <input type="text" id="return-airline" name="return-airline">
+                <div class="field-row">
+                    <div class="form-field">
+                        <label for="return-departure">From:</label>
+                        <input type="text" id="return-departure" name="return-departure" autocomplete="off">
+                        <div id="return-departure-suggestions" class="airport-suggestions" hidden></div>
+                    </div>
+                    <div class="form-field">
+                        <label for="return-destination">To:</label>
+                        <input type="text" id="return-destination" name="return-destination" autocomplete="off">
+                        <div id="return-destination-suggestions" class="airport-suggestions" hidden></div>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="form-field">
+                        <label for="return-departure-date">Departure Date:</label>
+                        <input type="date" id="return-departure-date" name="return-departure-date">
+                    </div>
+                    <div class="form-field">
+                        <label for="return-departure-time">Departure Time:</label>
+                        <input type="time" id="return-departure-time" name="return-departure-time">
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="form-field">
+                        <label for="return-arrival-date">Arrival Date:</label>
+                        <input type="date" id="return-arrival-date" name="return-arrival-date">
+                    </div>
+                    <div class="form-field">
+                        <label for="return-arrival-time">Arrival Time:</label>
+                        <input type="time" id="return-arrival-time" name="return-arrival-time">
+                    </div>
+                </div>
+                <div class="duration-override">
+                    <h4>Duration Override (Optional)</h4>
+                    <label for="return-duration-hours">Hours</label>
+                    <input type="number" id="return-duration-hours" min="0" step="1" placeholder="Auto">
+                    <label for="return-duration-minutes">Minutes</label>
+                    <input type="number" id="return-duration-minutes" min="0" max="59" step="1" placeholder="Auto">
+                    <small>Leave both fields empty for automatic calculation.</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h2>Fare and baggage</h2>
+            <div class="field-row">
+                <div class="form-field">
+                    <label for="cabin">Cabin</label>
+                    <select id="cabin" name="cabin">
+                        <option>Economy</option>
+                        <option>Premium Economy</option>
+                        <option>Business</option>
+                        <option>First</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="passenger-toggle">Passengers</label>
+                    <button type="button" id="passenger-toggle">1 Adult</button>
+                </div>
+            </div>
+            <div id="passenger-details" hidden>
+                <h3>Passengers</h3>
+                <label for="adults">Adults (12+years)</label>
+                <div class="counter">
+                    <button type="button" id="adults-minus">-</button>
+                    <input type="number" id="adults" min="1" max="9" value="1" step="1" readonly>
+                    <button type="button" id="adults-plus">+</button>
+                </div>
+                <label for="children">Children (2-11 years)</label>
+                <div class="counter">
+                    <button type="button" id="children-minus">-</button>
+                    <input type="number" id="children" min="0" max="8" value="0" step="1" readonly>
+                    <button type="button" id="children-plus">+</button>
+                </div>
+                <label for="infants">Infants (under 2 years)</label>
+                <div class="counter">
+                    <button type="button" id="infants-minus">-</button>
+                    <input type="number" id="infants" min="0" max="9" value="0" step="1" readonly>
+                    <button type="button" id="infants-plus">+</button>
+                </div>
+                <button type="button" id="passenger-done">Done</button>
+            </div>
+
+            <label for="ticket-price">Price per adult (AED):</label>
+            <input type="number" id="ticket-price" name="ticket-price" min="0" step="1">
+            <div id="child-price-group" class="form-field" hidden>
+                <label for="child-price">Price per child (AED):</label>
+                <input type="number" id="child-price" name="child-price" min="0" step="1">
+            </div>
+            <div id="infant-price-group" class="form-field" hidden>
+                <label for="infant-price">Price per infant (AED):</label>
+                <input type="number" id="infant-price" name="infant-price" min="0" step="1" value="0">
+            </div>
+            <div class="field-row">
+                <div class="form-field">
+                    <label for="service-charge">Service fee (AED):</label>
+                    <input type="number" id="service-charge" name="service-charge" min="0" step="1" value="60">
+                </div>
+                <div class="form-field">
+                    <label for="validity">Quote is valid for</label>
+                    <select id="validity" name="validity">
+                        <option>24 hours</option>
+                        <option selected>48 hours</option>
+                        <option>72 hours</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="form-field">
+                    <label for="baggage">check-in Baggage(kg):</label>
+                    <input type="number" id="baggage" name="baggage" min="0" max="99" value="30">
+                </div>
+                <div class="form-field">
+                    <label for="cabin-baggage">Cabin Baggage (kg):</label>
+                    <input type="number" id="cabin-baggage" name="cabin-baggage" min="0" max="99" value="7">
+                </div>
+            </div>
+            <label>
+                <input type="checkbox" id="show-bags" checked>
+                Show baggage
+            </label>
+            <label>
+                <input type="checkbox" id="show-breakdown" checked>
+                Show price breakdown
+            </label>
+            <label>
+                <input type="checkbox" id="hide-fee">
+                Include service fee in fare
+            </label>
+
+            <button type="button" id="generate-quotation">Generate Quotation</button>
+        </section>
     </form>
     <h2>Quotation Message</h2>
     <label>
@@ -155,13 +225,13 @@
     <pre id="quote-result">your quote will appear here.</pre>
     <button type="button" id="copy-quotation">Copy message</button>
     <button type="button" id="share-whatsapp">Share on WhatsApp</button>
-<p>
-    <small>
-    Airport data:
-    <a href="https://openflights.org/data.php">OpenFlights</a>
-    (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>)
-</small>
-</p>
+    <p>
+        <small>
+            Airport data:
+            <a href="https://openflights.org/data.php">OpenFlights</a>
+            (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>)
+        </small>
+    </p>
 </body>
 
 </html>
