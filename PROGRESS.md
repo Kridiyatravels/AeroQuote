@@ -22,3 +22,12 @@
 - Round-trip quotes show Onward Journey and Return Journey, and multicity quotes show Flight 1 and Flight 2
 - Cabin, passengers and the total fare only show once at the bottom
 - Fixed extra spaces at the start of quote lines
+
+## Lesson 15.4 Multi-city flight cards
+- added an Add Flight button, only shows when multi-city is picked
+- new flight get made from a templete with ids like extra-3-departure
+- every new card has airport search and a remove button
+- when you remove one the other cards renumber again 
+- extra flights show up in the quote and the title has the new cities
+- if you switch back to one-way or round trip the extra cards hide
+- tested it, everything works and the 16 airports tests still pass

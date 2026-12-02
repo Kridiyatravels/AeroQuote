@@ -107,6 +107,57 @@ button {
     display: none;
 }
 
+#extra-flights {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#extra-flights[hidden] {
+    display: none;
+}
+
+.extra-flight-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.extra-flight-heading {
+    margin: 0;
+}
+
+.remove-flight {
+    background-color: transparent;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 4px 10px;
+    font-size: 13px;
+}
+
+.remove-flight:hover {
+    background-color: #fef2f2;
+}
+
+#add-flight {
+    width: 100%;
+    background-color: transparent;
+    color: #0f766e;
+    border: 2px dashed #0f766e;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+#add-flight:hover {
+    background-color: #d1fae5;
+}
+
+#add-flight[hidden] {
+    display: none;
+}
+
 .field-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

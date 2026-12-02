@@ -5,6 +5,8 @@ let selectedAirports = {
     "return-departure": null,
     "return-destination": null
 };
+let extraFlights = [];
+let nextFlightId = 3;
 
 function getAirportScore(airport, search) {
     let code = airport[0].toLowerCase();
@@ -99,20 +101,20 @@ function renderAirportSuggestions(inputId, query) {
         container.appendChild(option);
     });
 }
-function setupAirportAutocomplete(inputId) {
+function setupAirportAutocomplete(inputId, signal) {
     let input = document.getElementById(inputId);
     let container = document.getElementById(`${inputId}-suggestions`);
 
     input.addEventListener("input", function () {
         selectedAirports[inputId] = null;
         renderAirportSuggestions(inputId, this.value);
-    });
+    }, { signal: signal });
 
     document.addEventListener("click", function (event) {
         if (!input.contains(event.target) && !container.contains(event.target)) {
             container.hidden = true;
         }
-    });
+    }, { signal: signal });
 }
 function formatPrice(amount) {
     let rounded = Math.round(Number(amount));
@@ -283,6 +285,77 @@ function formatFlightName(segment) {
     return parts.join(" ");
 }
 
+function addFlight() {
+    let tripType = document.querySelector(`input[name="trip-type"]:checked`).value;
+    if (tripType !== "multi-city") {
+        return;
+    }
+
+
+    let template = document.getElementById("flight-template");
+    let card = template.content.firstElementChild.cloneNode(true);
+
+    let prefix = `extra-${nextFlightId}-`;
+    nextFlightId++;
+
+    let fields = card.querySelectorAll("[data-field]");
+    fields.forEach(function (field) {
+        field.id = `${prefix}${field.dataset.field}`;
+        if (field.tagName === "INPUT") {
+            field.name = field.id;
+        }
+    });
+
+    let labels = card.querySelectorAll("[data-label-for]");
+    labels.forEach(function (label) {
+        label.htmlFor = `${prefix}${label.dataset.labelFor}`;
+    });
+
+    document.getElementById("extra-flights").appendChild(card);
+
+    selectedAirports[`${prefix}departure`] = null;
+    selectedAirports[`${prefix}destination`] = null;
+
+    let controller = new AbortController();
+    setupAirportAutocomplete(`${prefix}departure`, controller.signal);
+    setupAirportAutocomplete(`${prefix}destination`, controller.signal);
+
+    let removeButton = card.querySelector(".remove-flight");
+    removeButton.addEventListener("click", function () {
+        removeFlight(prefix);
+    });
+
+    extraFlights.push({
+        prefix: prefix,
+        card: card,
+        controller: controller
+});
+
+    generateQuote();
+}
+
+function removeFlight(prefix) {
+    let index = extraFlights.findIndex(function (flight) {
+        return flight.prefix === prefix;
+    });
+
+    if (index === -1) {
+        return;
+    }
+
+    let flight = extraFlights[index];
+
+    flight.controller.abort();
+    flight.card.remove();
+
+    delete selectedAirports[`${prefix}departure`];
+    delete selectedAirports[`${prefix}destination`];
+
+    extraFlights.splice(index, 1);
+
+    generateQuote();
+}
+
 function updateTripVisibility(tripType) {
     let returnFlight = document.getElementById("return-flight");
     let onwardHeading = document.getElementById("onward-heading");
@@ -301,6 +374,20 @@ function updateTripVisibility(tripType) {
         onwardHeading.textContent = "Flight 1";
         returnHeading.textContent = "Flight 2";
     }
+
+    let isMultiCity = tripType === "multi-city";
+
+    document.getElementById("extra-flights").hidden = !isMultiCity;
+    document.getElementById("add-flight").hidden = !isMultiCity;
+
+    extraFlights.forEach(function (flight, index) {
+        flight.card.hidden = !isMultiCity;
+
+        if (isMultiCity) {
+            let heading = flight.card.querySelector(".extra-flight-heading");
+            heading.textContent = `Flight ${index + 3}`;
+        }
+    });
 }
 
 function getActiveFlightSegments(tripType) {
@@ -310,6 +397,12 @@ function getActiveFlightSegments(tripType) {
 
     if (tripType === "round-trip" || tripType === "multi-city") {
         segments.push(readFlightSegment("return-"));
+    }
+
+    if (tripType === "multi-city") {
+        extraFlights.forEach(function (flight) {
+            segments.push(readFlightSegment(flight.prefix));
+        });
     }
     return segments;
 }
@@ -566,4 +659,5 @@ setupAirportAutocomplete("departure");
 setupAirportAutocomplete("destination");
 setupAirportAutocomplete("return-departure");
 setupAirportAutocomplete("return-destination");
+document.getElementById("add-flight").addEventListener("click", addFlight);
 generateQuote();

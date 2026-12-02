@@ -143,6 +143,8 @@
                     <small>Leave both fields empty for automatic calculation.</small>
                 </div>
             </div>
+            <div id="extra-flights"></div>
+            <button type="button" id="add-flight" hidden>Add Flight</button>
         </section>
 
         <section class="form-section">
@@ -254,6 +256,65 @@
             (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>)
         </small>
     </p>
+
+    <template id="flight-template">
+        <div class="flight-card">
+            <div class="extra-flight-header">
+                <h3 class="extra-flight-heading">Flight</h3>
+                <button type="button" class="remove-flight">Remove</button>
+            </div>
+            <div class="field-row">
+                <div class="form-field">
+                    <label data-label-for="departure">From:</label>
+                    <input type="text" data-field="departure" autocomplete="off">
+                    <div data-field="departure-suggestions" class="airport-suggestions" hidden></div>
+                </div>
+                <div class="form-field">
+                    <label data-label-for="destination">To:</label>
+                    <input type="text" data-field="destination" autocomplete="off">
+                    <div data-field="destination-suggestions" class="airport-suggestions" hidden></div>
+                </div>
+            </div>
+            <div class="field-row three-columns">
+                <div class="form-field">
+                    <label data-label-for="airline">Airline:</label>
+                    <input type="text" data-field="airline">
+                </div>
+                <div class="form-field">
+                    <label data-label-for="flight-number">Flight Number:</label>
+                    <input type="text" data-field="flight-number" placeholder="optional">
+                </div>
+                <div class="form-field">
+                    <label data-label-for="departure-date">Departure Date:</label>
+                    <input type="date" data-field="departure-date">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="form-field">
+                    <label data-label-for="departure-time">Departure Time:</label>
+                    <input type="time" data-field="departure-time">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="form-field">
+                    <label data-label-for="arrival-date">Arrival Date:</label>
+                    <input type="date" data-field="arrival-date">
+                </div>
+                <div class="form-field">
+                    <label data-label-for="arrival-time">Arrival Time:</label>
+                    <input type="time" data-field="arrival-time">
+                </div>
+            </div>
+            <div class="duration-override">
+                <h4>Duration Override (Optional)</h4>
+                <label data-label-for="duration-hours">Hours</label>
+                <input type="number" data-field="duration-hours" min="0" step="1" placeholder="Auto">
+                <label data-label-for="duration-minutes">Minutes</label>
+                <input type="number" data-field="duration-minutes" min="0" max="59" step="1" placeholder="Auto">
+                <small>Leave both fields empty for automatic calculation.</small>
+            </div>
+        </div>
+    </template>
 </body>
 
 </html>
