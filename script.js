@@ -7,6 +7,15 @@ let selectedAirports = {
 };
 let extraFlights = [];
 let nextFlightId = 3;
+let connectionsByJourney = {};
+let nextConnectionId = 1;
+
+function getConnections(journeyPrefix) {
+    if (!connectionsByJourney[journeyPrefix]) {
+        connectionsByJourney[journeyPrefix] = [];
+    }
+    return connectionsByJourney[journeyPrefix];
+}
 
 function getAirportScore(airport, search) {
     let code = airport[0].toLowerCase();
@@ -285,18 +294,9 @@ function formatFlightName(segment) {
     return parts.join(" ");
 }
 
-function addFlight() {
-    let tripType = document.querySelector(`input[name="trip-type"]:checked`).value;
-    if (tripType !== "multi-city") {
-        return;
-    }
-
-
+function createFlightCard(prefix) {
     let template = document.getElementById("flight-template");
     let card = template.content.firstElementChild.cloneNode(true);
-
-    let prefix = `extra-${nextFlightId}-`;
-    nextFlightId++;
 
     let fields = card.querySelectorAll("[data-field]");
     fields.forEach(function (field) {
@@ -311,14 +311,35 @@ function addFlight() {
         label.htmlFor = `${prefix}${label.dataset.labelFor}`;
     });
 
-    document.getElementById("extra-flights").appendChild(card);
+    return card;
+}
 
+function initialiseSegmentAirports(prefix) {
     selectedAirports[`${prefix}departure`] = null;
     selectedAirports[`${prefix}destination`] = null;
 
     let controller = new AbortController();
     setupAirportAutocomplete(`${prefix}departure`, controller.signal);
     setupAirportAutocomplete(`${prefix}destination`, controller.signal);
+
+    return controller;
+}
+
+function addFlight() {
+    let tripType = document.querySelector(`input[name="trip-type"]:checked`).value;
+    if (tripType !== "multi-city") {
+        return;
+    }
+
+    let prefix = `extra-${nextFlightId}-`;
+    nextFlightId++;
+
+    let card = createFlightCard(prefix);
+    card.dataset.journeyPrefix = prefix;
+
+    document.getElementById("extra-flights").appendChild(card);
+
+    let controller = initialiseSegmentAirports(prefix);
 
     let removeButton = card.querySelector(".remove-flight");
     removeButton.addEventListener("click", function () {
@@ -329,7 +350,81 @@ function addFlight() {
         prefix: prefix,
         card: card,
         controller: controller
-});
+    });
+
+    generateQuote();
+}
+
+function addConnection(journeyCard) {
+    let journeyPrefix = journeyCard.dataset.journeyPrefix;
+    let connections = getConnections(journeyPrefix);
+
+    if (connections.length >= 2) {
+        return;
+    }
+
+    let previousPrefix = journeyPrefix;
+    if (connections.length > 0) {
+        previousPrefix = connections[connections.length - 1].prefix;
+    }
+
+    let prefix = `connection-${nextConnectionId}-`;
+    nextConnectionId++;
+
+    let card = createFlightCard(prefix);
+    card.classList.remove("journey-card");
+    card.classList.add("connecting-segment");
+
+    card.querySelector(".extra-flight-heading").remove();
+    card.querySelector(".connecting-flights").remove();
+    card.querySelector(".add-connection").remove();
+
+    journeyCard.querySelector(".connecting-flights").appendChild(card);
+
+    let controller = initialiseSegmentAirports(prefix);
+
+    let previousTo = readFlightField(previousPrefix, "destination");
+    let previousAirport = selectedAirports[`${previousPrefix}destination`];
+    let previousArrivalDate = readFlightField(previousPrefix, "arrival-date");
+    let previousDepartureDate = readFlightField(previousPrefix, "departure-date");
+
+    document.getElementById(`${prefix}departure`).value = previousTo;
+    selectedAirports[`${prefix}departure`] = previousAirport;
+    document.getElementById(`${prefix}departure-date`).value = previousArrivalDate || previousDepartureDate;
+
+    let removeButton = card.querySelector(".remove-flight");
+    removeButton.addEventListener("click", function () {
+        removeConnection(journeyPrefix, prefix);
+    });
+
+    connections.push({
+        prefix: prefix,
+        card: card,
+        controller: controller
+    });
+
+    generateQuote();
+}
+
+function removeConnection(journeyPrefix, connectionPrefix) {
+    let connections = getConnections(journeyPrefix);
+    let index = connections.findIndex(function (connection) {
+        return connection.prefix === connectionPrefix;
+    });
+
+    if (index === -1) {
+        return;
+    }
+
+    let connection = connections[index];
+
+    connection.controller.abort();
+    connection.card.remove();
+
+    delete selectedAirports[`${connectionPrefix}departure`];
+    delete selectedAirports[`${connectionPrefix}destination`];
+
+    connections.splice(index, 1);
 
     generateQuote();
 }
@@ -350,6 +445,13 @@ function removeFlight(prefix) {
 
     delete selectedAirports[`${prefix}departure`];
     delete selectedAirports[`${prefix}destination`];
+
+    getConnections(prefix).forEach(function (connection) {
+        connection.controller.abort();
+        delete selectedAirports[`${connection.prefix}departure`];
+        delete selectedAirports[`${connection.prefix}destination`];
+    });
+    delete connectionsByJourney[prefix];
 
     extraFlights.splice(index, 1);
 
@@ -390,22 +492,53 @@ function updateTripVisibility(tripType) {
     });
 }
 
-function getActiveFlightSegments(tripType) {
-    let segments = [];
+function updateConnectionButton() {
+    let journeyCards = document.querySelectorAll(".journey-card");
 
-    segments.push(readFlightSegment(""));
+    journeyCards.forEach(function (journeyCard) {
+        let journeyPrefix = journeyCard.dataset.journeyPrefix;
+        let button = journeyCard.querySelector(".add-connection");
+        button.hidden = getConnections(journeyPrefix).length >= 2;
+    });
+}
+
+function readJourney(prefix) {
+    let segments = [readFlightSegment(prefix)];
+
+    getConnections(prefix).forEach(function (connection) {
+        segments.push(readFlightSegment(connection.prefix));
+    });
+
+    let first = segments[0];
+    let last = segments[segments.length - 1];
+
+    return {
+        segments: segments,
+        from: first.from,
+        to: last.to,
+        fromAirport: first.fromAirport,
+        toAirport: last.toAirport
+    };
+}
+
+function getActiveJourney(tripType) {
+    let journeys = [];
+
+    journeys.push(readJourney(""));
 
     if (tripType === "round-trip" || tripType === "multi-city") {
-        segments.push(readFlightSegment("return-"));
+        journeys.push(readJourney("return-"));
     }
 
     if (tripType === "multi-city") {
         extraFlights.forEach(function (flight) {
-            segments.push(readFlightSegment(flight.prefix));
+            journeys.push(readJourney(flight.prefix));
         });
     }
-    return segments;
+
+    return journeys;
 }
+
 
 function getFlightCity(airport, inputText) {
     if (airport) {
@@ -415,15 +548,15 @@ function getFlightCity(airport, inputText) {
     return inputText.trim();
 }
 
-function buildQuoteTitle(tripType, segments) {
-    let first = segments[0];
+function buildQuoteTitle(tripType, journeys) {
+    let first = journeys[0];
 
     if (tripType === "multi-city") {
         let firstCity = getFlightCity(first.fromAirport, first.from);
         let stops = [firstCity === "" ? "From" : firstCity];
 
-        segments.forEach(function (segment) {
-            let city = getFlightCity(segment.toAirport, segment.to);
+        journeys.forEach(function (journey) {
+            let city = getFlightCity(journey.toAirport, journey.to);
             let lastStop = stops[stops.length - 1];
 
             if (city !== "" && city !== lastStop) {
@@ -461,8 +594,9 @@ function generateQuote() {
     let messageFormat = document.querySelector(`input[name="fmt"]:checked`).value;
     console.log("message format:", messageFormat);
     updateTripVisibility(tripType);
+    updateConnectionButton();
     let cabinClass = document.getElementById("cabin").value;
-    let segments = getActiveFlightSegments(tripType);
+    let journeys = getActiveJourney(tripType);
     let ticketPriceInput = document.getElementById("ticket-price").value;
     let childPriceInput = document.getElementById("child-price").value;
     let infantPriceInput = document.getElementById("infant-price").value;
@@ -513,7 +647,7 @@ function generateQuote() {
         }
     }
 
-    let quoteTitle = buildQuoteTitle(tripType, segments);
+    let quoteTitle = buildQuoteTitle(tripType, journeys);
     if (messageFormat === "whatsapp") {
         quoteTitle = `*${quoteTitle}*`;
     } else {
@@ -522,22 +656,33 @@ function generateQuote() {
 
     let quotation = `${quoteTitle}`;
 
-    segments.forEach(function (segment, index) {
+    journeys.forEach(function (journey, index) {
         let heading = getJourneyHeading(tripType, index);
 
         if (messageFormat === "whatsapp") {
             heading = `*${heading}*`;
         }
 
-        let flightName = formatFlightName(segment);
-        let flightLine = flightName === "" ? "" : `Flight: ${flightName}\n`;
-
         quotation += `
 
-${heading}
+${heading}`;
+
+        journey.segments.forEach(function (segment, segmentIndex) {
+            if (segmentIndex > 0) {
+                let previous = journey.segments[segmentIndex - 1];
+                let layoverCity = getFlightCity(previous.toAirport, previous.to);
+                quotation += `
+Layover: ${layoverCity}`;
+            }
+
+            let flightName = formatFlightName(segment);
+            let flightLine = flightName === "" ? "" : `Flight: ${flightName}\n`;
+
+            quotation += `
 ${flightLine}From: ${segment.from} | ${formatDate(segment.departureDate)}, ${segment.departureTime}
 To: ${segment.to} | ${formatDate(segment.arrivalDate)}, ${segment.arrivalTime}
 Duration: ${segment.durationText}`;
+        });
     });
 
     quotation += `
@@ -660,4 +805,13 @@ setupAirportAutocomplete("destination");
 setupAirportAutocomplete("return-departure");
 setupAirportAutocomplete("return-destination");
 document.getElementById("add-flight").addEventListener("click", addFlight);
+document.getElementById("quote-form").addEventListener("click", function (event) {
+    let button = event.target.closest(".add-connection");
+    if (!button) {
+        return;
+    }
+
+    let journeyCard = button.closest(".journey-card");
+    addConnection(journeyCard);
+});
 generateQuote();

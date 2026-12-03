@@ -10117,6 +10117,7 @@ const AIRPORT_TIMEZONES = {
     "SAQ": "America/Nassau",
     "SAT": "America/Chicago",
     "SAV": "America/New_York",
+    "IST": "Europe/Istanbul",
     "SAW": "Europe/Istanbul",
     "SAY": "Europe/Rome",
     "SBA": "America/Los_Angeles",

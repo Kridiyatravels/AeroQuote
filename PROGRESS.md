@@ -31,3 +31,12 @@
 - extra flights show up in the quote and the title has the new cities
 - if you switch back to one-way or round trip the extra cards hide
 - tested it, everything works and the 16 airports tests still pass
+
+## Lesson 15.5 Connecting flights
+
+- added an Add Connecting button under each journey card
+- each journey can have up to 3 flights now, then the button hides
+- every connection has its own airport search, date and remove button
+- removing a flight also remove its connection
+- the quote shows each flight and a layover line with the city in between 
+- tested it, everything works and the old tests still pass

@@ -178,6 +178,39 @@ button {
     display: none;
 }
 
+.connecting-flights {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.connecting-flights:empty {
+    display: none;
+}
+
+.connecting-segment {
+    border-left: 3px solid #0f766e;
+    padding-left: 12px;
+    margin-left: 4px;
+}
+
+.add-connection {
+    background-color: transparent;
+    color: #0f766e;
+    border: 1px dashed #0f766e;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 13px;
+}
+
+.add-connection:hover {
+    background-color: #d1fae5;
+}
+
+.add-connection[hidden] {
+    display: none;
+}
+
 @media (max-width:600px) {
     body {
         margin: 12px;

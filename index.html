@@ -33,7 +33,7 @@
 
         <section class="form-section">
             <h2>Flights</h2>
-            <div class="flight-card">
+            <div class="flight-card journey-card" data-journey-prefix="">
                 <h3 id="onward-heading">Onward Flight</h3>
                 <div class="field-row">
                     <div class="form-field">
@@ -87,8 +87,10 @@
                     <input type="number" id="duration-minutes" min="0" max="59" step="1" placeholder="Auto">
                     <small>Leave both fields empty for automatic calculation.</small>
                 </div>
+                <div class="connecting-flights"></div>
+                <button type="button" class="add-connection">+ Add Connecting Flight</button>
             </div>
-            <div id="return-flight" class="flight-card" hidden>
+            <div id="return-flight" class="flight-card journey-card" data-journey-prefix="return-" hidden>
                 <h3 id="return-heading">Return Flight</h3>
 
                 <div class="field-row">
@@ -142,6 +144,8 @@
                     <input type="number" id="return-duration-minutes" min="0" max="59" step="1" placeholder="Auto">
                     <small>Leave both fields empty for automatic calculation.</small>
                 </div>
+                <div class="connecting-flights"></div>
+                <button type="button" class="add-connection">+ Add Connecting Flight</button>
             </div>
             <div id="extra-flights"></div>
             <button type="button" id="add-flight" hidden>Add Flight</button>
@@ -258,7 +262,7 @@
     </p>
 
     <template id="flight-template">
-        <div class="flight-card">
+        <div class="flight-card journey-card">
             <div class="extra-flight-header">
                 <h3 class="extra-flight-heading">Flight</h3>
                 <button type="button" class="remove-flight">Remove</button>
@@ -313,6 +317,8 @@
                 <input type="number" data-field="duration-minutes" min="0" max="59" step="1" placeholder="Auto">
                 <small>Leave both fields empty for automatic calculation.</small>
             </div>
+            <div class="connecting-flights"></div>
+            <button type="button" class="add-connection">+ Add Connecting Flight</button>
         </div>
     </template>
 </body>
