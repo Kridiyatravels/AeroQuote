@@ -40,3 +40,10 @@
 - removing a flight also remove its connection
 - the quote shows each flight and a layover line with the city in between 
 - tested it, everything works and the old tests still pass
+
+## Lesson 15.6 Layover alingment
+
+- changed the layover text so it matches the reference now, like "Layover: Dubai, 3 Hrs 15 Mins"
+- added small layover chips between the connecting flights, they show the city and how long the gap is
+- if thr layover is under 45 mins the chip goes peach
+- had a few typos to fix (comma instead of a dot in a selector, spelt background wrond lol)

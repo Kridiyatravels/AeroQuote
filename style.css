@@ -210,6 +210,22 @@ button {
 .add-connection[hidden] {
     display: none;
 }
+.layover-chip {
+    display: inline-block;
+    align-self: flex-start;
+    margin: 8px 0 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #e3f1fb;
+    color: #16324f;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.layover-chip.short {
+    background: #fff1ea;
+    color: #8a3a28;
+}
 
 @media (max-width:600px) {
     body {

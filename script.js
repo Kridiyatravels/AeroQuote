@@ -202,6 +202,94 @@ function formatDuration(totalMinutes) {
     return `${hours} Hrs ${String(minutes).padStart(2, "0")} Mins`;
 }
 
+function dateTimeMinutes(date, time) {
+    if (!date || !time) {
+        return null;
+    }
+
+    let d = date.split("-").map(Number);
+    let t = time.split(":").map(Number);
+
+    if (d.length < 3 || t.length < 2) {
+        return null;
+    }
+
+    let value = new Date(d[0], d[1] - 1, d[2], t[0], t[1]);
+
+    if (Number.isNaN(value.getTime())) {
+        return null;
+    }
+
+    return value.getTime() / 60000;
+}
+
+function formatMinutes(total) {
+    let sign = total < 0 ? "-" : "";
+    let abs = Math.abs(Math.round(total));
+    let hours = Math.floor(abs / 60);
+    let mins = abs % 60;
+
+    if (hours === 0) {
+        return sign + mins + "m";
+    }
+
+    return sign + hours + "h " + mins + "m"
+}
+
+function formatHrsMinsFromTotal(total) {
+    let abs = Math.abs(Math.round(total));
+    let hours = Math.floor(abs / 60);
+    let mins = abs % 60;
+    let label = hours + " Hrs " + String(mins).padStart(2, "0") + " Mins";
+
+    return total < 0 ? "-" + label : label;
+}
+function layoverBetween(previous, next) {
+    let city = getFlightCity(previous.toAirport, previous.to);
+    let start = dateTimeMinutes(previous.arrivalDate, previous.arrivalTime);
+    let end = dateTimeMinutes(next.departureDate, next.departureTime);
+
+    if (start === null || end === null) {
+        return { city: city, label: "", short: false, ready: false };
+    }
+
+    let minutes = Math.round(end - start);
+
+    return {
+        city: city,
+        minutes: minutes,
+        label: formatMinutes(minutes),
+        short: minutes < 45,
+        ready: true
+    };
+}
+
+function layoverText(info) {
+    if (!info || !info.ready) {
+        return "Layover";
+    }
+
+    if (info.city) {
+        return "Layover in " + info.city + " · " + info.label;
+    }
+
+    return "Layover · " + info.label;
+}
+
+function layoverMessage(info) {
+    if (!info.ready) {
+        return info.city ? "Layover: " + info.city : "Layover";
+    }
+
+    let duration = formatHrsMinsFromTotal(info.minutes);
+
+    if (info.city) {
+        return "Layover: " + info.city + ", " + duration;
+    }
+
+    return "Layover: " + duration;
+}
+
 function resolveDuration(automaticMinutes, hoursId, minutesId) {
 
     let hoursInput = document.getElementById(hoursId);
@@ -502,6 +590,33 @@ function updateConnectionButton() {
     });
 }
 
+function updateLayovers() {
+    let journeyCards = document.querySelectorAll(".journey-card");
+
+    journeyCards.forEach(function(journeyCard) {
+        journeyCard.querySelectorAll(".layover-chip").forEach(function (chip) {
+            chip.remove();
+        });
+
+        let journeyPrefix = journeyCard.dataset.journeyPrefix;
+        let connections = getConnections(journeyPrefix);
+        let previousPrefix = journeyPrefix;
+
+        connections.forEach(function (connection) {
+            let info = layoverBetween(
+                readFlightSegment(previousPrefix),
+                readFlightSegment(connection.prefix)
+            );
+
+            let chip = document.createElement("p");
+            chip.className = info.short ? "layover-chip short" : "layover-chip";
+            chip.textContent = layoverText(info);
+            connection.card.before(chip);
+
+            previousPrefix = connection.prefix;
+        });
+    });
+}
 function readJourney(prefix) {
     let segments = [readFlightSegment(prefix)];
 
@@ -595,6 +710,7 @@ function generateQuote() {
     console.log("message format:", messageFormat);
     updateTripVisibility(tripType);
     updateConnectionButton();
+    updateLayovers();
     let cabinClass = document.getElementById("cabin").value;
     let journeys = getActiveJourney(tripType);
     let ticketPriceInput = document.getElementById("ticket-price").value;
@@ -670,9 +786,9 @@ ${heading}`;
         journey.segments.forEach(function (segment, segmentIndex) {
             if (segmentIndex > 0) {
                 let previous = journey.segments[segmentIndex - 1];
-                let layoverCity = getFlightCity(previous.toAirport, previous.to);
+                let layover = layoverBetween(previous, segment);
                 quotation += `
-Layover: ${layoverCity}`;
+${layoverMessage(layover)}`;
             }
 
             let flightName = formatFlightName(segment);
