@@ -9,56 +9,69 @@ void main() {
 const FRAGMENT_SHADER = `
 precision highp float;
 varying vec2 v_uv;
+uniform vec2 u_res;
 
 const vec3 SKY_TOP = vec3(0.353, 0.678, 0.871);     // #5aadde
 const vec3 SKY_BOTTOM = vec3(0.761, 0.894, 0.969); // #c2e4f7
 
 void main() {
+    float aspect = u_res.x / u_res.y;
+    vec2 p = vec2(v_uv.x * aspect, v_uv.y);
+
     vec3 sky = mix(SKY_BOTTOM, SKY_TOP, v_uv.y);
-    gl_FragColor = vec4(sky, 1.0);
+    vec3 color = sky;
+    color = mix(color, SKY_BOTTOM * 1.06, smoothstep(0.35, 0.0, v_uv.y) * 0.5);
+    
+    vec2 sunPos = vec2(aspect * 0.78, 0.92);
+    float sunDist = length(p - sunPos);
+    color += vec3(1.0, 0.95, 0.82) * exp(-sunDist * sunDist * 5.0) * 0.28;
+
+    gl_FragColor = vec4(color, 1.0);
+}
+`;
+
+function compileShader(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error("Sky shader failed to compile:", gl.getShaderInfoLog(shader));
+        return null;
     }
-    `;
+    return shader;
+}
 
-    function compileShader(gl, type, source) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-            console.error("Sky shader failed to compile:", gl.getShaderInfoLog(shader));
-            return null;
-        }
-        return shader;
-    }
+function starSky() {
+    const sky = document.querySelector(".sky");
+    const canvas = document.getElementById("sky-canvas");
+    const gl = canvas.getContext("webgl");
+    if (!gl) return;
 
-    function starSky() {
-        const sky = document.querySelector(".sky");
-        const canvas = document.getElementById("sky-canvas");
-        const gl = canvas.getContext("webgl");
-        if (!gl) return;
+    const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!vertexShader || !fragmentShader) return;
 
-        const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-        const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-        if (!vertexShader || !fragmentShader) return;
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.bindAttribLocation(program, 0, "a_pos");
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
 
-        const program = gl.createProgram();
-        gl.attachShader(program, vertexShader);
-        gl.attachShader(program, fragmentShader);
-        gl.bindAttribLocation(program, 0, "a_pos");
-        gl.linkProgram(program);
-        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-        gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const resolutionUniform = gl.getUniformLocation(program, "u_res");
+    gl.uniform2f(resolutionUniform, canvas.width, canvas.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    sky.classList.add("has-shader");
+}
 
-        sky.classList.add("has-shader");
-    }
-
-    starSky();
+starSky();
