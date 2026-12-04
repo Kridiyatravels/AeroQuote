@@ -13,7 +13,34 @@ uniform vec2 u_res;
 
 const vec3 SKY_TOP = vec3(0.353, 0.678, 0.871);     // #5aadde
 const vec3 SKY_BOTTOM = vec3(0.761, 0.894, 0.969); // #c2e4f7
+const vec3 CLOUD = vec3(0.984, 0.973, 0.949);      // #fbfbf2
+const mat2 ROTATE = mat2(0.80, 0.60, -0.60, 0.80);
 
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(41.31, 289.17))) * 26737.367);
+    }
+
+    float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    float fbm(vec2 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int i = 0; i < 4; i++){
+        sum += amp * vnoise(p);
+        p = ROTATE * p * 2.03 + 19.19;
+        amp *= 0.5;
+    }
+    return sum;
+}
 void main() {
     float aspect = u_res.x / u_res.y;
     vec2 p = vec2(v_uv.x * aspect, v_uv.y);
