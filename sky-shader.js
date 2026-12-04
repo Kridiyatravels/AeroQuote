@@ -84,10 +84,18 @@ vec3 shadeCloud(vec3 color, vec3 sky, vec2 p, vec2 c, vec2 r, float seed, float 
     return mix(color, cloudColor, alpha);
 }   
 
+vec3 cloudPass(vec3 color, vec3 sky, vec2 p, float aspect, float t, 
+               float speed, float phase, float y, vec2 r, float seed, float dist) {
+    float cx = mix(-r.x - 0.25, aspect + r.x + 0.25, fract(t * speed + phase));
+    float cy = y + sin(t * 0.05 + phase * 6.2831) * 0.012;
+    return shadeCloud(color, sky, p, vec2(cx, cy), r, seed, t, dist);
+    
+    }
 
 void main() {
     float aspect = u_res.x / u_res.y;
     vec2 p = vec2(v_uv.x * aspect, v_uv.y);
+    float t = 0.0;
 
     vec3 sky = mix(SKY_BOTTOM, SKY_TOP, v_uv.y);
     vec3 color = sky;
@@ -97,8 +105,20 @@ void main() {
     float sunDist = length(p - sunPos);
     color += vec3(1.0, 0.95, 0.82) * exp(-sunDist * sunDist * 5.0) * 0.28;
 
-    color = shadeCloud(color, sky, p, vec2(aspect * 0.5, 0.5), vec2(0.46, 0.20), 91.1, 0.0, 0.0);
-
+    float cirrusBand = smoothstep(0.55, 0.8, v_uv.y) * (1.0 - smoothstep(0.9, 1.0, v_uv.y));
+    if (cirrusBand > 0.01) {
+        float streak = fbm(vec2(p.x * 1.6 - t * 0.006, p.y * 12.0));
+        float wisp = smoothstep(0.52, 0.78, streak) * cirrusBand;
+        color = mix(color, CLOUD * 0.98, wisp * 0.35);
+    } 
+        
+    color = cloudPass(color, sky, p, aspect, t, 0.006, 0.10, 0.84, vec2(0.20, 0.10), 43.7, 1.0);
+    color = cloudPass(color, sky, p, aspect, t, 0.008, 0.62, 0.73, vec2(0.24, 0.12), 71.3, 0.85);
+    color = cloudPass(color, sky, p, aspect, t, 0.011, 0.33, 0.60, vec2(0.34, 0.16), 17.3, 0.55);
+    color = cloudPass(color, sky, p, aspect, t, 0.013, 0.80, 0.47, vec2(0.30, 0.15), 29.9, 0.45);
+    color = cloudPass(color, sky, p, aspect, t, 0.016, 0.05, 0.35, vec2(0.46, 0.20), 91.1, 0.15);
+    color = cloudPass(color, sky, p, aspect, t, 0.020, 0.48, 0.20, vec2(0.56, 0.24), 57.2, 0.0);
+    
     gl_FragColor = vec4(color, 1.0);
 }
 `;
