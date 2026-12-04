@@ -10,6 +10,7 @@ const FRAGMENT_SHADER = `
 precision highp float;
 varying vec2 v_uv;
 uniform vec2 u_res;
+uniform float u_time;
 
 const vec3 SKY_TOP = vec3(0.353, 0.678, 0.871);     // #5aadde
 const vec3 SKY_BOTTOM = vec3(0.761, 0.894, 0.969); // #c2e4f7
@@ -95,7 +96,7 @@ vec3 cloudPass(vec3 color, vec3 sky, vec2 p, float aspect, float t,
 void main() {
     float aspect = u_res.x / u_res.y;
     vec2 p = vec2(v_uv.x * aspect, v_uv.y);
-    float t = 0.0;
+    float t = u_time;
 
     vec3 sky = mix(SKY_BOTTOM, SKY_TOP, v_uv.y);
     vec3 color = sky;
@@ -161,10 +162,27 @@ function starSky() {
     canvas.height = window.innerHeight;
     gl.viewport(0, 0, canvas.width, canvas.height);
     const resolutionUniform = gl.getUniformLocation(program, "u_res");
+    const timeUniform = gl.getUniformLocation(program, "u_time");
     gl.uniform2f(resolutionUniform, canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+    let seconds = 0;
+    let lastFrameTime = null;
+
+    function paint() {
+        gl.uniform1f(timeUniform, seconds);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function frame(now) {
+        if (lastFrameTime !== null) seconds += Math.min((now - lastFrameTime) / 1000, 0.1);
+        lastFrameTime = now;
+        paint();
+        requestAnimationFrame(frame);
+    }
+
+    paint();
     sky.classList.add("has-shader");
+    requestAnimationFrame(frame);
 }
 
 starSky();
