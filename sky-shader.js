@@ -129,18 +129,17 @@ function compileShader(gl, type, source) {
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error("Sky shader failed to compile:", gl.getShaderInfoLog(shader));
+        console.warn("Sky shader failed to compile:", gl.getShaderInfoLog(shader));
         return null;
     }
     return shader;
 }
 
-function starSky() {
+function startSky() {
     const sky = document.querySelector(".sky");
     const canvas = document.getElementById("sky-canvas");
-    const gl = canvas.getContext("webgl");
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
     if (!gl) return;
-
     const vertexShader = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
     const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
     if (!vertexShader || !fragmentShader) return;
@@ -158,21 +157,29 @@ function starSky() {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    gl.viewport(0, 0, canvas.width, canvas.height);
     const resolutionUniform = gl.getUniformLocation(program, "u_res");
     const timeUniform = gl.getUniformLocation(program, "u_time");
-    gl.uniform2f(resolutionUniform, canvas.width, canvas.height);
-
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seconds = 0;
     let lastFrameTime = null;
+
+    function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const width = Math.max(1, Math.floor((canvas.clientWidth || window.innerWidth) * ratio));
+        const height = Math.max(1, Math.floor((canvas.clientHeight || window.innerHeight) * ratio));
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+        gl.viewport(0, 0, width, height);
+        gl.uniform2f(resolutionUniform, width, height);
+
+    }
 
     function paint() {
         gl.uniform1f(timeUniform, seconds);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-
     function frame(now) {
         if (lastFrameTime !== null) seconds += Math.min((now - lastFrameTime) / 1000, 0.1);
         lastFrameTime = now;
@@ -180,9 +187,16 @@ function starSky() {
         requestAnimationFrame(frame);
     }
 
+    resize();
     paint();
     sky.classList.add("has-shader");
-    requestAnimationFrame(frame);
+
+    new ResizeObserver(() => {
+        resize();
+        if (reduceMotion) paint();
+    }).observe(canvas);
+
+    if (!reduceMotion) requestAnimationFrame(frame);
 }
 
-starSky();
+startSky();
