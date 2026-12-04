@@ -41,6 +41,50 @@ float hash(vec2 p) {
     }
     return sum;
 }
+
+    float billow(vec2 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int i = 0; i < 5; i++) {
+        sum += amp * (1.0 - abs(2.0 * vnoise(p) - 1.0));
+        p = ROTATE * p * 2.11 + 13.37;
+        amp *= 0.5;
+        }
+        return sum;
+    }
+
+    float cloudDensity(vec2 p, vec2 c, vec2 r, float seed, float t) {
+        vec2 q = p - c;
+        float ry = q.y > 0.0 ? r.y : r.y * 0.42;
+        float env = 1.0 - length(vec2(q.x / r.x, q.y / ry));
+        if (env < -0.35) return 0.0;
+        vec2 dp = q * (2.4 / r.x) + seed;
+        dp += 0.6 * vec2(
+            fbm(dp * 1.4 + t * 0.04),
+            fbm(dp * 1.4 + 7.7 - t * 0.03)
+        );
+        float detail = billow(dp * 1.6);
+        return env + (detail - 0.62) * 0.62;
+
+    }
+
+vec3 shadeCloud(vec3 color, vec3 sky, vec2 p, vec2 c, vec2 r, float seed, float t, float dist) {
+    float d = cloudDensity(p, c, r, seed, t);
+    if (d < 0.02) return color;
+    float dUp = cloudDensity(p + vec2(0.0, r.y * 0.55), c, r, seed, t);
+    float occlusion = clamp((dUp - d) * 1.1 + d * 0.55, 0.0, 1.0);
+    vec3 lit = CLOUD * 1.04;
+    vec3 shadow = mix(CLOUD * 0.60, sky, 0.38);
+    vec3 cloudColor = mix(lit, shadow, occlusion * 0.85);
+    float alpha = smoothstep(0.02, 0.38, d);
+    float rim = smoothstep(0.02, 0.14, d) * (1.0 - smoothstep(0.14, 0.40, d));
+    cloudColor += rim * 0.10;
+    cloudColor = mix(cloudColor, sky, dist * 0.35);
+    alpha *= mix(1.0, 0.8, dist);
+    return mix(color, cloudColor, alpha);
+}   
+
+
 void main() {
     float aspect = u_res.x / u_res.y;
     vec2 p = vec2(v_uv.x * aspect, v_uv.y);
@@ -52,6 +96,8 @@ void main() {
     vec2 sunPos = vec2(aspect * 0.78, 0.92);
     float sunDist = length(p - sunPos);
     color += vec3(1.0, 0.95, 0.82) * exp(-sunDist * sunDist * 5.0) * 0.28;
+
+    color = shadeCloud(color, sky, p, vec2(aspect * 0.5, 0.5), vec2(0.46, 0.20), 91.1, 0.0, 0.0);
 
     gl_FragColor = vec4(color, 1.0);
 }
