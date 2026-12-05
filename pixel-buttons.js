@@ -3,7 +3,7 @@ const stillButtons = window.matchMedia("(prefers-reduced-motion: reduce)");
 const buttonEffects = new WeakMap();
 
 function setupPixelButtons(parent) {
-    for (const button of parent.querySelectorAll(".btn")) {
+    for (const button of parent.querySelectorAll(".btn, .pills label")) {
         if (!buttonEffects.has(button)) addButtonDots(button);
     }
 }
@@ -120,5 +120,14 @@ function addButtonDots(button) {
     });
     new ResizeObserver(resize).observe(button);
 }
+
+document.addEventListener("change", function (event) {
+    const pills = event.target.closest(".pills");
+    if (!pills) return;
+    for (const label of pills.querySelectorAll("label")) {
+        const press = buttonEffects.get(label);
+        if (press) press();
+    }
+});
 
 setupPixelButtons(document);
