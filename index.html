@@ -9,6 +9,7 @@
     <script src="airports.js" defer></script>
     <script src="script.js" defer></script>
     <script src="sky-shader.js" defer></script>
+    <script src="pixel-buttons.js" defer></script>
 </head>
 
 <body>
@@ -94,7 +95,7 @@
                     <small>Leave both fields empty for automatic calculation.</small>
                 </div>
                 <div class="connecting-flights"></div>
-                <button type="button" class="add-connection">+ Add Connecting Flight</button>
+                <button type="button" class="btn add-connection">+ Add Connecting Flight</button>
             </div>
             <div id="return-flight" class="flight-card journey-card" data-journey-prefix="return-" hidden>
                 <h3 id="return-heading">Return Flight</h3>
@@ -151,10 +152,10 @@
                     <small>Leave both fields empty for automatic calculation.</small>
                 </div>
                 <div class="connecting-flights"></div>
-                <button type="button" class="add-connection">+ Add Connecting Flight</button>
+                <button type="button" class="btn add-connection">+ Add Connecting Flight</button>
             </div>
             <div id="extra-flights"></div>
-            <button type="button" id="add-flight" hidden>Add Flight</button>
+            <button type="button" class="btn" id="add-flight" hidden>Add Flight</button>
         </section>
 
         <section class="form-section">
@@ -194,7 +195,7 @@
                     <input type="number" id="infants" min="0" max="9" value="0" step="1" readonly>
                     <button type="button" id="infants-plus">+</button>
                 </div>
-                <button type="button" id="passenger-done">Done</button>
+                <button type="button" class="btn" id="passenger-done">Done</button>
             </div>
 
             <label for="ticket-price">Price per adult (AED):</label>
@@ -244,7 +245,7 @@
                 Include service fee in fare
             </label>
 
-            <button type="button" id="generate-quotation">Generate Quotation</button>
+            <button type="button" class="btn" id="generate-quotation">Generate Quotation</button>
         </section>
     </form>
     <h2>Quotation Message</h2>
@@ -257,8 +258,8 @@
         Email
     </label>
     <pre id="quote-result">your quote will appear here.</pre>
-    <button type="button" id="copy-quotation">Copy message</button>
-    <button type="button" id="share-whatsapp">Share on WhatsApp</button>
+    <button type="button" class="btn" id="copy-quotation">Copy message</button>
+    <button type="button" class="btn" id="share-whatsapp">Share on WhatsApp</button>
     <p>
         <small>
             Airport data:
@@ -325,7 +326,7 @@
                 <small>Leave both fields empty for automatic calculation.</small>
             </div>
             <div class="connecting-flights"></div>
-            <button type="button" class="add-connection">+ Add Connecting Flight</button>
+            <button type="button" class="btn add-connection">+ Add Connecting Flight</button>
         </div>
     </template>
 </body>
