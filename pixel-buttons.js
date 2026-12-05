@@ -19,6 +19,9 @@ function addButtonDots(button) {
     let width = 0;
     let height = 0;
     let dots = [];
+    let mouse = null;
+    let leftAt = 0;
+    let frame = 0;
 
     function gridStart(size) {
         const offset = (size % 5) / 2;
@@ -45,14 +48,42 @@ function addButtonDots(button) {
     function paint(now) {
         pen.clearRect(0, 0, width, height);
         pen.fillStyle = getComputedStyle(button).color;
+        const moving = !stillButtons.matches;
+        let glow = leftAt ? Math.max(0, 1 - (now- leftAt) / 200) : 1;
+        if (!mouse || !moving) glow = 0;
+        if (leftAt && !glow) mouse = null;
         for (const dot of dots) {
             let alpha = 0.16;
+            if (glow) {
+                const distance = Math.hypot(dot.x - mouse.x, dot.y - mouse.y);
+                alpha += glow * Math.pow(Math.max(0, 1 - distance / 36), 1.45) * 0.86;
+            }
             pen.globalAlpha = Math.min(1, alpha);
             pen.fillRect(dot.x - 1.55 / 2, dot.y - 1.55 / 2, 1.55, 1.55);
         }
         pen.globalAlpha = 1;
+        return moving && (mouse && leftAt);
     }
 
+    function draw(now) {
+        frame = 0;
+        if (button.isConnected && paint(now)) schedule(); 
+    }
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(draw);
+    }
+    function follow(event) {
+        const rect = button.getBoundingClientRect();
+        mouse = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        leftAt = 0;
+        schedule();
+    }
+    button.addEventListener("pointermove", follow);
+    button.addEventListener("pointerenter", follow);
+    button.addEventListener("pointerleave", function () {
+        leftAt = performance.now();
+        schedule();
+    });
     new ResizeObserver(resize).observe(button);
 }
 
