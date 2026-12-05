@@ -55,6 +55,7 @@ function addButtonDots(button) {
         if (!mouse || !moving) glow = 0;
         if (leftAt && !glow) mouse = null;
         rings = rings.filter(function (ring) { return now - ring.start < 560; });
+        const twinkle = Math.max(0, 1 - (now - lastPress) / 720);
         const radius = Math.hypot(width, height) * 0.75;
         for (const dot of dots) {
             let alpha = 0.16;
@@ -69,12 +70,16 @@ function addButtonDots(button) {
                     const edge = Math.abs(distance - progress * radius);
                     alpha += Math.max(0, 1 - edge / (10 + 10 * progress)) * (1 - progress) * 0.9;
                 }
+                if (twinkle) {
+                    const light = 0.5 + 0.5 * Math.sin(now * 0.018 + dot.spark * 6.283);
+                    alpha += light * twinkle * (dot.spark > 0.62 ? 0.45 : 0.12);
+                }
             }
             pen.globalAlpha = Math.min(1, alpha);
             pen.fillRect(dot.x - 1.55 / 2, dot.y - 1.55 / 2, 1.55, 1.55);
         }
         pen.globalAlpha = 1;
-        return moving && (rings.length > 0 || (mouse && leftAt));
+        return moving && (rings.length > 0 || twinkle > 0 || (mouse && leftAt));
     }
 
     function draw(now) {
